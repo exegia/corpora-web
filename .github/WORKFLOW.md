@@ -165,3 +165,5 @@ so the release PR's own checks would never start.
 The release workflows and their setup action pin external actions to full commit SHAs,
 as required by the repository Actions policy. Preserve the version comments
 when updating those pins.
+
+Author shared database migrations and manual repairs in [corpora-db](https://github.com/exegia/corpora-db). Web consumes the schema through Supabase.
