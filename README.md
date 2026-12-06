@@ -116,12 +116,13 @@ Set these in Vercel → Project → Settings → Environment Variables (Producti
 | `VITE_SUPABASE_URL` | yes | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | yes | Publishable/anon key — browser-safe, protected by RLS |
 
-The hosted Supabase project must include the Corpora API's session and project-access
-migrations, including [`20261118041458_project_ownership_guard.sql`](https://github.com/exegia/corpora-api/blob/dev/supabase/migrations/20261118041458_project_ownership_guard.sql),
-and a privately configured superadmin record. The older migrations in this web repository
-alone do not provide the trusted role check. Without it, superadmin controls fail closed.
-Fresh-project bootstrap across the two migration histories is tracked separately; do not
-assume these hosted migrations can be applied to an arbitrary schema without review.
+The shared database schema, migrations and manual repairs are maintained in
+[corpora-db](https://github.com/exegia/corpora-db). Its
+[bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md)
+covers fresh local installations and existing schemas. Superadmin controls
+require the project ownership guard and a privately configured superadmin.
+The database revision verified for this cutover is
+[`f2de078`](https://github.com/exegia/corpora-db/tree/f2de0781d0a65445c938063348b7d41a989fb950).
 
 Public catalogue reads may be anonymous; protected workspace operations require a live
 Supabase session and the database's access policies.

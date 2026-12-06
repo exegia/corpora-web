@@ -17,7 +17,7 @@
 
 2. **Apply the schema**
 
-   Copy [contracts/schema.sql](./contracts/schema.sql) to `supabase/migrations/<timestamp>_project_workspace.sql` and apply it (Supabase CLI `supabase db push`, the SQL editor, or the Supabase MCP `apply_migration`).
+   Set up the shared database using the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md).
 
 3. **Configure environment**
 
