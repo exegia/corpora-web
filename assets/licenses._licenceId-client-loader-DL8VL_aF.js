@@ -1,1 +1,0 @@
-import{t as e}from"./user-CVPPQ7Ti.js";import{t}from"./licenses-A2RKZNyf.js";async function n({params:n}){let r=n.licenceId??``,[i,a]=await Promise.all([t.Catalog.getLicence(r),e.isCurrentSuperadmin()]);return{licence:i,text:t.Text.resolveLicenceText(i),superadmin:a}}export{n as clientLoader};

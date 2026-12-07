@@ -1,1 +1,0 @@
-import{t as e}from"./projects-CLazvPCo.js";import{t}from"./user-CVPPQ7Ti.js";async function n(){return{data:Promise.all([e.Queries.listProjects(),t.listUsers()]).then(([e,t])=>({projects:e,users:t}))}}export{n as clientLoader};

@@ -1,0 +1,1 @@
+import{h as e,o as t}from"./components-yp30IyGk.js";import{t as n}from"./jsx-runtime-B74pBk57.js";import{o as r}from"./corpus._documentId-CaWrhFIu.js";import"./corpus._documentId.structure-client-action-DPhndwzk.js";var i=n(),a=t(function(){let{document:t,archive:n}=e();return(0,i.jsx)(r.Structure,{archive:n,document:t})});export{a as default};

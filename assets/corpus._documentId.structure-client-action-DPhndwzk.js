@@ -1,0 +1,1 @@
+import{n as e}from"./corpus._documentId-CaWrhFIu.js";export{e as clientAction};

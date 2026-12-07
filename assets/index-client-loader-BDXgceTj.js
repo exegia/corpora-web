@@ -1,1 +1,0 @@
-import{t as e}from"./corpus-CC5VlU5f.js";async function t(){return{documents:e.Documents.listCorpusDocuments()}}export{t as clientLoader};

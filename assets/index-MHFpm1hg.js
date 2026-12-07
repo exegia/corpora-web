@@ -1,1 +1,0 @@
-import{t as e}from"./corpus-CFj5DQ9S.js";export{e as clientAction};
