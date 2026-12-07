@@ -1,5 +1,7 @@
 # Tasks: Connect the corpus library to the real conversion service
 
+Migration paths below record the original implementation. Shared SQL now lives in [corpora-db](https://github.com/exegia/corpora-db).
+
 **Input**: Design documents from `specs/004-connect-with-py/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/corpora-api.md, quickstart.md
 **Tests**: Included — the constitution (Principle III) makes route-module and data-access tests NON-optional.

@@ -1,5 +1,7 @@
 # Tasks: Project Workspace
 
+Migration paths below record the original implementation. Shared SQL now lives in [corpora-db](https://github.com/exegia/corpora-db).
+
 **Input**: Design documents from `/specs/001-project-workspace/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
 

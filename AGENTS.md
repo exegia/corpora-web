@@ -65,3 +65,5 @@ Use `review_knowledge` only when the user asks to inspect or manage pending know
 
 When `read_knowledge` or `write_knowledge` returned a `receipt_item_id` this turn, call `finalize_session_knowledge` exactly once at the end of the turn — after completing the task, immediately before your final reply — passing all receipt_item_ids from this turn. Never call it when the current turn produced no receipt_item_id, and never call it more than once per turn.
 <!-- dosu:mcp:end -->
+
+Author shared database migrations and manual repairs in [corpora-db](https://github.com/exegia/corpora-db). Web consumes the schema through Supabase.
