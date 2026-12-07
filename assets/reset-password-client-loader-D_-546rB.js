@@ -1,0 +1,1 @@
+import{m as e}from"./auth-rXGGjy6A.js";async function t(){return{hasRecoverySession:await e()!==null}}export{t as clientLoader};

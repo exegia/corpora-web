@@ -1,0 +1,1 @@
+import{i as e,n as t,r as n}from"./corpus._documentId-DrjfkIbB.js";export{t as clientAction,n as clientLoader,e as default};

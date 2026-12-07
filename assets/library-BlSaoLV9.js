@@ -1,0 +1,1 @@
+import{o as e}from"./components-yp30IyGk.js";import{t}from"./jsx-runtime-B74pBk57.js";var n=t(),r=e(function(){return(0,n.jsxs)(`section`,{children:[(0,n.jsx)(`h1`,{className:`font-heading text-2xl font-bold`,children:`Library`}),(0,n.jsx)(`p`,{className:`text-muted-foreground mt-2`,children:`Library page.`})]})});export{r as default};
