@@ -2,8 +2,7 @@
 # Usage: make <target>   (run from the repo root)
 #
 # CI calls these targets directly; every workflow step is a one-line `make`.
-# Ported from corpora-ui, with npm publishing replaced by a Vercel deploy —
-# this app is private and ships as a deployment, not a package.
+# The SPA ships from build/client to GitHub Pages.
 
 BUN := bun
 
@@ -29,7 +28,7 @@ GH_REPO ?= $(shell git config --get remote.origin.url 2>/dev/null | sed -E 's,.*
 # Branch and commit-title types accepted by `pr-guard`.
 TYPES := feat|fix|chore|docs|ci|refactor|test|perf|build|style|revert
 
-# What `vercel build` writes, and what the `package` job uploads.
+# React Router build output.
 BUILD_DIR := build
 
 pkg_version = node -p "require('./package.json').version"
@@ -38,7 +37,7 @@ pkg_version = node -p "require('./package.json').version"
 
 .PHONY: help install serve build preview test typecheck lint check ci pack \
         clean distclean pkg-version next-version version-set release-notes \
-        pr-guard release-pr release-branch delete-branch deploy deploy-preview \
+        pr-guard release-pr release-branch delete-branch pages \
         tag-release rulesets-apply rulesets-diff \
         churn-info churn-bump bootstrap-lanes promote-pr cut-release \
         sync-lanes cleanup-cycle cleanup-local
@@ -164,25 +163,10 @@ delete-branch: ## Delete a remote branch, tolerating one already gone (env: BRAN
 pack: install build ## Build the deployable output (the artifact CI uploads)
 	@echo "built $(BUILD_DIR)/client"
 
-# Vercel's own build, not `bun run build` — `vercel build` reads vercel.json and
-# produces .vercel/output, which is what `--prebuilt` deploys. Running the build
-# here rather than on Vercel is what keeps the deployed tree identical to the
-# one CI just tested.
-deploy: ## Build and deploy to Vercel production (env: VERCEL_TOKEN)
-	@set -eu; : "$${VERCEL_TOKEN:?VERCEL_TOKEN is required}"; \
-	bunx vercel pull --yes --environment=production --token="$$VERCEL_TOKEN"; \
-	bunx vercel build --prod --token="$$VERCEL_TOKEN"; \
-	url="$$(bunx vercel deploy --prebuilt --prod --token="$$VERCEL_TOKEN")"; \
-	echo "production deployed: $$url"; \
-	[ -n "$${GITHUB_STEP_SUMMARY-}" ] && echo "Production deployed: $$url" >> "$$GITHUB_STEP_SUMMARY" || true
-
-deploy-preview: ## Build and deploy a Vercel preview (env: VERCEL_TOKEN)
-	@set -eu; : "$${VERCEL_TOKEN:?VERCEL_TOKEN is required}"; \
-	bunx vercel pull --yes --environment=preview --token="$$VERCEL_TOKEN"; \
-	bunx vercel build --token="$$VERCEL_TOKEN"; \
-	url="$$(bunx vercel deploy --prebuilt --token="$$VERCEL_TOKEN")"; \
-	echo "preview deployed: $$url"; \
-	[ -n "$${GITHUB_STEP_SUMMARY-}" ] && echo "Preview deployed: $$url" >> "$$GITHUB_STEP_SUMMARY" || true
+pages: ## Build the GitHub Pages SPA with public production configuration
+	@test -n "$$VITE_SUPABASE_URL" && test -n "$$VITE_SUPABASE_PUBLISHABLE_KEY"
+	./node_modules/.bin/react-router build
+	cp $(BUILD_DIR)/client/__spa-fallback.html $(BUILD_DIR)/client/404.html
 
 tag-release: ## Tag HEAD as v<package version> and publish the GitHub Release
 	@set -eu; \
@@ -276,7 +260,7 @@ promote-pr: ## Open or refresh the PR from dev into next (env: VERSION, BUMP, CH
 
 # The release and sync commits are made locally, then recreated through the GitHub
 # API by scripts/api-push.sh: a plain `git push` from CI lands them unsigned
-# ("Unverified"), and Vercel blocks deployments of unverified commits.
+# ("Unverified").
 cut-release: ## Cut or refresh release/v<VERSION> from origin/next (env: VERSION)
 	@set -eu; \
 	git fetch --quiet --force origin \

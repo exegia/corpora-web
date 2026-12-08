@@ -21,11 +21,10 @@ make pr-guard BASE=... HEAD=... TITLE=...  # validate PR guard locally
 
 ## Env & build gotchas
 - Client-only SPA: `VITE_*` vars are **inlined into public JS at build time**. Never put secrets behind `VITE_`.
-- Local `.env` is **encrypted with dotenvx** (key in `.env.keys`, never committed). Scripts use `dotenvx run`. Vercel's `vercel.json` buildCommand is `react-router build` (no dotenvx) — Vercel env vars are the only source there.
-- `vercel.json` pins `framework: null`, `outputDirectory: build/client`, rewrites `/(.*)` → `/index.html` for SPA deep links, immutable cache on `/assets/*`.
+- Local `.env` is **encrypted with dotenvx** (key in `.env.keys`, never committed). Scripts use `dotenvx run`. `make pages` builds the SPA with public GitHub Actions variables and a deep-link fallback.
 - `vite.config.ts:optimizeDeps.include` must list every `@base-ui/react/*` subpath and bare import used transitively — otherwise Vite lazy re-optimizes and in-flight requests 504. After bumping `@exegia/corpora-ui`, add new subpaths there.
 - `vite.config.ts:server.fs.allow` includes resolved `node_modules` — required for git worktrees (otherwise `vite dev` serves blank).
-- `.npmrc` pins `@exegia:registry=https://registry.npmjs.org/` — don't switch to `npm.pkg.github.com` or `bun.lock` bakes authed URLs that 401 in CI/Vercel. Verify with `HOME=/tmp/empty bun install --frozen-lockfile`.
+- `.npmrc` pins `@exegia:registry=https://registry.npmjs.org/` — don't switch to `npm.pkg.github.com` or `bun.lock` bakes authed URLs that 401 in CI. Verify with `HOME=/tmp/empty bun install --frozen-lockfile`.
 
 ## Architecture — what filenames don't tell you
 - Routes defined in `app/routes.ts` — `app/root.tsx` is the HTML shell + sidebar layout (`app/components/app-layout.tsx`). Auth routes use `routes/auth-layout.tsx` (no sidebar); protected routes use `routes/protected-layout.tsx` (`requireSession` guard runs before child loaders).
@@ -45,10 +44,10 @@ make pr-guard BASE=... HEAD=... TITLE=...  # validate PR guard locally
 - Deletes require typing `DELETE` to enable confirm button.
 
 ## Branch, PR & release (`README.md`, `.github/WORKFLOW.md`, `Makefile`)
-- Exactly one `release/vX.Y.Z` branch open; `package.json` version must match it. Flow: `<type>/<slug>` → PR → `release/vX.Y.Z` → PR → `main` → Vercel prod + tag + next release branch.
+- Exactly one `release/vX.Y.Z` branch open; `package.json` version must match it. Flow: `<type>/<slug>` → PR → `release/vX.Y.Z` → PR → `main` → GitHub Pages + tag + next release branch.
 - Feature branch name: `<type>/<slug>` where type is `feat|fix|chore|docs|ci|refactor|test|perf|build|style|revert` (lowercase). PR **title** must be `<type>: summary` (optionally `(scope)` and `!`) — **no leading emoji** even though commit subjects use `✨ feat: …`. Guard matches from first char. Retitling a red PR does not re-run guard (workflow triggers `opened/reopened/ready_for_review/synchronize`, not `edited`) — close and reopen to re-evaluate.
-- Draft PRs only run `guard`; marking ready runs `check` (typecheck+lint+test+build) and AI review. `release/*` PRs also run `package` (uploads `build/client`) and always get a rolling Vercel preview.
-- Release automation (`make cut-release`, `make sync-lanes`) pushes its commits through `scripts/api-push.sh` (GitHub git-data API as the automation App) so they are signed — Vercel blocks deployments of unverified commits. Don't replace it with `git push`.
+- Draft PRs only run `guard`; marking ready runs `check` (typecheck+lint+test+build) and AI review. `release/*` PRs also run `package` (uploads `build/client`).
+- Release automation (`make cut-release`, `make sync-lanes`) pushes its commits through `scripts/api-push.sh` (GitHub git-data API as the automation App) so GitHub signs them. Don't replace it with `git push`.
 - Reproduce CI locally: `make ci`. Other targets: `make help`, `make next-version BUMP=minor|patch|major`, `make release-notes`.
 
 ## Source of truth
