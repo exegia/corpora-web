@@ -37,6 +37,8 @@ A researcher opens an existing project and sees a detail view with the project's
 
 ### User Story 2 - Classify a project by type with conditional detail (Priority: P2)
 
+> **Updated 2026-12-15:** the type list follows Core's DocumentType (corpora-core #209): `book`, `scripture`, `document`, `letter`. Scripture requires source languages; no type requires a category any more. FR-005 to FR-008 below state the current rule; the scenarios that follow describe the original book types.
+
 The user assigns a type to their project from the defined set of book types (bible, commentary, lexicon, biography, review, manuscript, tanakh, quran, apocrypha, regular). When the chosen type is a scriptural corpus type (bible, tanakh, quran, or apocrypha), the user is additionally asked for the source language (hebrew, greek, syriac, arabic, aramaic, protoCuneiform, akkadian, ugaritic, pali, latin, dutch, french, italian, english). When the chosen type is a secondary-literature type (biography, commentary, or review), the user is additionally asked for a category (biblical, religious, literary, historical, paratext). Other types (lexicon, manuscript, regular) require no additional classification.
 
 **Why this priority**: Type classification gives projects domain meaning in a corpus-research app and drives the conditional metadata that distinguishes scriptural projects from secondary literature. It depends only on the detail view existing (P1).
@@ -108,10 +110,10 @@ The user records which organization a project belongs to (name and optional webs
 - **FR-002**: System MUST support the project lifecycle statuses draft, started, progress, completed, and failed — and no others.
 - **FR-003**: New projects MUST default to draft status.
 - **FR-004**: Users MUST be able to change a project's status from the detail view, and the change MUST be visible wherever status is displayed.
-- **FR-005**: Users MUST be able to assign the project an optional type drawn only from: bible, commentary, lexicon, biography, review, manuscript, tanakh, quran, apocrypha, regular.
-- **FR-006**: When the project type is bible, tanakh, quran, or apocrypha, the system MUST require a source language drawn only from: hebrew, greek, syriac, arabic, aramaic, protoCuneiform, akkadian, ugaritic, pali, latin, dutch, french, italian, english.
-- **FR-007**: When the project type is biography, commentary, or review, the system MUST require a category drawn only from: biblical, religious, literary, historical, paratext.
-- **FR-008**: When the project type is lexicon, manuscript, or regular — or no type is set — the system MUST NOT require or display a language or category value.
+- **FR-005**: Users MUST be able to assign the project an optional type drawn only from Core's document types: book, scripture, document, letter.
+- **FR-006**: When the project type is scripture, the system MUST require a source language drawn only from: hebrew, greek, syriac, arabic, aramaic, protoCuneiform, akkadian, ugaritic, pali, latin, dutch, french, italian, english.
+- **FR-007**: *(Retired 2026-12-15.)* No document type requires a category; classifying a project clears it.
+- **FR-008**: When the project type is book, document or letter — or no type is set — the system MUST NOT require or display a language or category value.
 - **FR-009**: When a project's type changes such that a previously required conditional value (language or category) no longer applies, the system MUST clear or ignore the stale value and require the newly applicable one before saving.
 - **FR-010**: Users MUST be able to attach one or more licenses to a project, chosen from the license catalog; a project with no licenses is valid, and the same catalog license cannot be attached to the same project more than once.
 - **FR-011**: The license catalog MUST describe each license with a title, an optional link to its text, whether it covers the content, data, and software domains, and its lifecycle state (active, retired, or superseded), with optional family, maintainer, generic flag, and full license text. The catalog is populated by a pre-seeded data load (SQL seed, provided separately); this feature MUST NOT offer license authoring or editing, and MUST handle an empty catalog gracefully.

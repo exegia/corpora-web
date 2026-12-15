@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import Project, { languageOptionsFor, type ProjectDetail } from "@/lib/projects"
+import Project, { type ProjectDetail } from "@/lib/projects"
 import { getSupabase } from "@/lib/supabase"
 
 vi.mock("@/lib/supabase", () => ({ getSupabase: vi.fn() }))
@@ -173,7 +173,7 @@ const attachedLicence = {
 
 const readyDetail = makeDetail({
   licenses: [attachedLicence],
-  type: "bible",
+  type: "scripture",
   languages: ["hebrew"],
   corpus: {
     id: "d1",
@@ -238,19 +238,6 @@ describe("status workflow (003)", () => {
     expect(Project.Rules.isProjectReadOnly("published")).toBe(false)
   })
 
-  it("narrows the language vocabulary for quran and bible", () => {
-    expect(languageOptionsFor("quran")).toEqual(["arabic", "english"])
-    expect(languageOptionsFor("bible")).toEqual([
-      "greek",
-      "aramaic",
-      "hebrew",
-      "latin",
-      "french",
-      "english",
-      "syriac",
-    ])
-    expect(languageOptionsFor("tanakh").length).toBeGreaterThan(7)
-  })
 })
 
 describe("updateProjectStatus", () => {
@@ -386,7 +373,7 @@ describe("getProject", () => {
       {
         data: {
           ...detailRow,
-          type: "bible",
+          type: "scripture",
           language: ["aramaic"],
           organizations: { id: "o1", name: "Peshitta Institute", website: null },
           project_licences: [
@@ -432,9 +419,9 @@ describe("getProject", () => {
 
 describe("classifyProject", () => {
   it.each([
-    ["scriptural type + languages", { type: "bible", languages: ["hebrew", "greek"] }, { type: "bible", language: ["hebrew", "greek"], category: null }],
-    ["categorized type + category", { type: "review", category: "literary" }, { type: "review", language: null, category: "literary" }],
-    ["neutral type", { type: "regular" }, { type: "regular", language: null, category: null }],
+    ["scripture + languages", { type: "scripture", languages: ["hebrew", "greek"] }, { type: "scripture", language: ["hebrew", "greek"], category: null }],
+    ["a type without languages", { type: "letter" }, { type: "letter", language: null, category: null }],
+    ["the default type", { type: "document" }, { type: "document", language: null, category: null }],
     ["cleared classification", null, { type: null, language: null, category: null }],
   ] as const)(
     "writes %s atomically in one update",
@@ -449,9 +436,9 @@ describe("classifyProject", () => {
   )
 
   it.each([
-    ["scriptural type without a language", { type: "bible", languages: [] }],
-    ["quran with a language outside its vocabulary", { type: "quran", languages: ["hebrew"] }],
-    ["categorized type without a category", { type: "commentary" }],
+    ["scripture without a language", { type: "scripture", languages: [] }],
+    ["scripture with an unknown language", { type: "scripture", languages: ["klingon"] }],
+    ["a type Core replaced", { type: "bible", languages: ["hebrew"] }],
     ["unknown type", { type: "novel" }],
   ] as const)("rejects %s before any network call", async (_label, input) => {
     const { from } = mockSupabase([])
@@ -464,7 +451,7 @@ describe("classifyProject", () => {
   it("maps a missing row to not-found", async () => {
     mockSupabase([{ data: null, error: null }])
     await expect(
-      Project.Mutations.classifyProject("gone", { type: "regular" }),
+      Project.Mutations.classifyProject("gone", { type: "book" }),
     ).rejects.toMatchObject({ code: "not-found" })
   })
 })

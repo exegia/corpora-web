@@ -1,4 +1,4 @@
-import type { LanguageType, ProjectCreator, ScripturalType } from "./types"
+import type { ProjectCreator } from "./types"
 
 // ---- Vocabularies (002; mirrors the shared domain enums + DB CHECKs) ------
 // The matching type aliases are derived from these lists in types.ts.
@@ -11,18 +11,11 @@ export const PROJECT_STATUSES = [
   "failed",
 ] as const
 
-export const BOOK_TYPES = [
-  "bible",
-  "commentary",
-  "lexicon",
-  "biography",
-  "review",
-  "manuscript",
-  "tanakh",
-  "quran",
-  "apocrypha",
-  "regular",
-] as const
+/**
+ * Core's DocumentType (corpora-core contracts/document-types/v1): the document
+ * type drives conversion, and the DB CHECK on projects.type accepts only these.
+ */
+export const DOCUMENT_TYPES = ["book", "scripture", "document", "letter"] as const
 
 export const LANGUAGE_TYPES = [
   "hebrew",
@@ -50,19 +43,7 @@ export const CATEGORY_TYPES = [
 ] as const
 
 /** Types that require a source language (FR-006). */
-export const SCRIPTURAL_TYPES = ["bible", "tanakh", "quran", "apocrypha"] as const
-
-/** Types that require a category (FR-007). */
-export const CATEGORIZED_TYPES = ["biography", "commentary", "review"] as const
-
-/**
- * Scriptural types with a constrained source-language vocabulary. Types not
- * listed here offer the full LANGUAGE_TYPES list.
- */
-export const LANGUAGES_BY_TYPE: Partial<Record<ScripturalType, readonly LanguageType[]>> = {
-  quran: ["arabic", "english"],
-  bible: ["greek", "aramaic", "hebrew", "latin", "french", "english", "syriac"],
-}
+export const SCRIPTURAL_TYPES = ["scripture"] as const
 
 // ---- Select column lists --------------------------------------------------
 

@@ -1,4 +1,4 @@
-import { Check, Landmark, X } from "lucide-react"
+import { Check, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useFetcher } from "react-router"
 import { Button } from "@/components/ui/button"
@@ -24,52 +24,43 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select"
-import IconLabel from "@/components/project/detail/icon-label"
 import TypeLabel from "@/components/project/detail/type-label"
 import type { ClassifyDialogProps } from "@/components/project/detail/types"
 import type { ActionResult } from "@/components/project/types"
 import {
-    BOOK_TYPES,
-    type BookType,
-    CATEGORIZED_TYPES,
-    CATEGORY_TYPES,
-    type CategoryType,
-    languageOptionsFor,
+    DOCUMENT_TYPES,
+    type DocumentType,
+    LANGUAGE_TYPES,
     type LanguageType,
     SCRIPTURAL_TYPES,
 } from "@/lib/projects"
 
 /**
- * Type + conditional classification (FR-005..FR-009): scriptural types require
- * one or more source languages, secondary-literature types a category, the
- * rest neither. The language vocabulary narrows per type (LANGUAGES_BY_TYPE —
- * e.g. quran offers only arabic and english). The DB CHECK constraint remains
- * the enforcement of record.
+ * Document type + source languages (FR-005, FR-006, FR-009): `scripture`
+ * requires one or more source languages, the other document types none. The
+ * types are Core's DocumentType; the DB CHECK remains the enforcement of record.
  */
 export default function ClassifyDialog({ open, onOpenChange, current }: ClassifyDialogProps) {
     const fetcher = useFetcher<ActionResult>()
     const submittedRef = useRef(false)
-    const [type, setType] = useState<BookType | "">(current.type ?? "")
+    const [type, setType] = useState<DocumentType | "">(current.type ?? "")
     const [languages, setLanguages] = useState<LanguageType[]>(current.languages)
-    const [category, setCategory] = useState<CategoryType | "">(current.category ?? "")
     const busy = fetcher.state !== "idle"
 
     const needsLanguage = (SCRIPTURAL_TYPES as readonly string[]).includes(type)
-    const needsCategory = (CATEGORIZED_TYPES as readonly string[]).includes(type)
-    const languageItems = (languageOptionsFor(type) as LanguageType[]).map(language => ({
+    const languageItems = LANGUAGE_TYPES.map(language => ({
         value: language,
         label: language.charAt(0).toUpperCase() + language.slice(1),
     }))
     const selectedLanguageItems = languageItems.filter(item => languages.includes(item.value))
-    const incomplete = (needsLanguage && languages.length === 0) || (needsCategory && !category)
+    const incomplete = needsLanguage && languages.length === 0
 
     useEffect(() => {
         if (open) {
             setType(current.type ?? "")
             setLanguages(current.languages)
-            setCategory(current.category ?? "")
         }
-    }, [open, current.type, current.languages, current.category])
+    }, [open, current.type, current.languages])
 
     useEffect(() => {
         if (submittedRef.current && fetcher.state === "idle" && fetcher.data?.ok) {
@@ -80,7 +71,7 @@ export default function ClassifyDialog({ open, onOpenChange, current }: Classify
 
     const submit = () => {
         submittedRef.current = true
-        fetcher.submit({ intent: "classify", type, languages: languages.join(","), category }, { method: "post" })
+        fetcher.submit({ intent: "classify", type, languages: languages.join(",") }, { method: "post" })
     }
 
     return (
@@ -89,8 +80,8 @@ export default function ClassifyDialog({ open, onOpenChange, current }: Classify
                 <DialogHeader>
                     <DialogTitle>Classify project</DialogTitle>
                     <DialogDescription>
-                        Pick the kind of book this project is about. Scriptural types ask for one or more source
-                        languages; commentary, biography, and review ask for a category.
+                        Pick the document type that drives this project's conversion. Scripture asks for one or
+                        more source languages.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogPanel className="flex flex-col gap-4">
@@ -99,30 +90,23 @@ export default function ClassifyDialog({ open, onOpenChange, current }: Classify
                         <Select
                             value={type}
                             onValueChange={next => {
-                                const nextType = String(next ?? "") as BookType | ""
+                                const nextType = String(next ?? "") as DocumentType | ""
                                 setType(nextType)
-                                // FR-009: a type switch drops the no-longer-applicable values,
-                                // and languages outside the new type's vocabulary are cleared.
+                                // FR-009: a type switch drops languages that no longer apply.
                                 if (!(SCRIPTURAL_TYPES as readonly string[]).includes(nextType)) {
                                     setLanguages([])
-                                } else {
-                                    const allowed = languageOptionsFor(nextType)
-                                    setLanguages(selected => selected.filter(language => allowed.includes(language)))
-                                }
-                                if (!(CATEGORIZED_TYPES as readonly string[]).includes(nextType)) {
-                                    setCategory("")
                                 }
                             }}>
                             <SelectTrigger className="w-full" id="classify-type">
-                                <SelectValue>{(value: BookType | "") => <TypeLabel type={value} />}</SelectValue>
+                                <SelectValue>{(value: DocumentType | "") => <TypeLabel type={value} />}</SelectValue>
                             </SelectTrigger>
                             <SelectPopup>
                                 <SelectItem value="">
                                     <span className="text-muted-foreground">Unclassified</span>
                                 </SelectItem>
-                                {BOOK_TYPES.map(bookType => (
-                                    <SelectItem key={bookType} value={bookType}>
-                                        <TypeLabel type={bookType} />
+                                {DOCUMENT_TYPES.map(documentType => (
+                                    <SelectItem key={documentType} value={documentType}>
+                                        <TypeLabel type={documentType} />
                                     </SelectItem>
                                 ))}
                             </SelectPopup>
@@ -166,29 +150,6 @@ export default function ClassifyDialog({ open, onOpenChange, current }: Classify
                                     </ComboboxList>
                                 </ComboboxPopup>
                             </Combobox>
-                        </div>
-                    )}
-                    {needsCategory && (
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="classify-category">Category</Label>
-                            <Select
-                                value={category}
-                                onValueChange={next => setCategory(String(next ?? "") as CategoryType | "")}>
-                                <SelectTrigger className="w-full" id="classify-category">
-                                    <SelectValue placeholder="Pick a category…">
-                                        {(value: CategoryType | "") =>
-                                            value ? <IconLabel icon={Landmark} text={value} /> : "Pick a category…"
-                                        }
-                                    </SelectValue>
-                                </SelectTrigger>
-                                <SelectPopup>
-                                    {CATEGORY_TYPES.map(cat => (
-                                        <SelectItem key={cat} value={cat}>
-                                            <IconLabel icon={Landmark} text={cat} />
-                                        </SelectItem>
-                                    ))}
-                                </SelectPopup>
-                            </Select>
                         </div>
                     )}
                     {fetcher.data?.ok === false && fetcher.data.error && (
