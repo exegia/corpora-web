@@ -147,7 +147,7 @@ PRs use `gh pr merge --auto`.
 | `AUTOMATION_APP_ID` / `AUTOMATION_APP_PRIVATE_KEY` | repository       | opening PRs and branches   |
 | `CLAUDE_CODE_OAUTH_TOKEN`                          | repository       | the AI review (optional)   |
 
-The Pages workflow uses repository Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. It publishes compiled files to the root of `gh-pages`.
+The Pages workflow uses repository Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. It publishes compiled files to the root of `gh-pages` with `git push` and an automation App token, not a deploy action: the repository allows only GitHub-owned, verified and listed actions, and an unlisted one fails the run at startup.
 
 The review job skips when `CLAUDE_CODE_OAUTH_TOKEN` is unavailable. The promotion, release and Pages workflows use the automation App. A PR opened with `GITHUB_TOKEN` cannot trigger further workflows,
 so the release PR's own checks would never start.
