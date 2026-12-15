@@ -128,7 +128,7 @@ set local role anon;           select count(*) from public.projects;  -- 1
 set local role authenticated;  select count(*) from public.projects;  -- 0
 ```
 
-`supabase/migrations/20260802060000_authenticated_workspace_policies.sql` adds a
+`corpora-db/supabase/history/20260802060000_authenticated_workspace_policies.sql` adds a
 parallel `to authenticated` policy for `projects`, `corpora`, `project_corpora`
 and `project_references`. Verified by running it inside a transaction and
 rolling back: the authenticated count goes 0 → 1.
@@ -236,7 +236,7 @@ docker exec -i supabase_db_<ref> psql -U postgres -d postgres \
   -v ON_ERROR_STOP=1 < supabase/repairs/restore_project_corpora_storage_policies.sql
 ```
 
-Run this from the web repository against the **local** database. It adds only
+Run this from the corpora-db checkout against the **legacy local** database. Review the current storage policies first. It adds only
 missing policies; it leaves existing policies, objects, and bucket visibility
 untouched. These policies reproduce the existing anonymous/authenticated access
 contract, not an ownership-based authorization model. A reset of a local stack
@@ -302,11 +302,11 @@ row will collide with a later real link attempt.
 ### Config changes need a stack restart
 
 The auth container reads its config at boot. After editing `[auth]` in
-`../corpora-supabase/supabase/config.toml`, restart or the old value silently
+`../corpora-db/supabase/config.toml`, restart or the old value silently
 stays in force:
 
 ```bash
-cd ../corpora-supabase && make stop && make start
+cd ../corpora-db && make stop && make start
 ```
 
 `make stop` backs up and restores, so accounts survive; `make reset` uses

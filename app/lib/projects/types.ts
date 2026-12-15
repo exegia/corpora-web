@@ -1,7 +1,6 @@
 import type {
-  BOOK_TYPES,
-  CATEGORIZED_TYPES,
   CATEGORY_TYPES,
+  DOCUMENT_TYPES,
   LANGUAGE_TYPES,
   PROJECT_STATUSES,
   SCRIPTURAL_TYPES,
@@ -13,21 +12,17 @@ import type {
 // against these names — so the cycle is erased and never exists at runtime.
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number]
-export type BookType = (typeof BOOK_TYPES)[number]
+export type DocumentType = (typeof DOCUMENT_TYPES)[number]
 export type LanguageType = (typeof LANGUAGE_TYPES)[number]
 export type CategoryType = (typeof CATEGORY_TYPES)[number]
 
 /** Types that require a source language (FR-006). */
 export type ScripturalType = (typeof SCRIPTURAL_TYPES)[number]
 
-/** Types that require a category (FR-007). */
-export type CategorizedType = (typeof CATEGORIZED_TYPES)[number]
-
 /** Discriminated classification value — illegal combinations are untypeable. */
 export type Classification =
   | { type: ScripturalType; languages: LanguageType[] }
-  | { type: CategorizedType; category: CategoryType }
-  | { type: "lexicon" | "manuscript" | "regular" }
+  | { type: Exclude<DocumentType, ScripturalType> }
   | null
 
 // ---- Errors ---------------------------------------------------------------
@@ -47,7 +42,7 @@ export interface ProjectSummary {
   name: string
   description: string | null
   status: ProjectStatus
-  type: BookType | null
+  type: DocumentType | null
   createdAt: string
   updatedAt: string
 }
@@ -144,7 +139,7 @@ export interface ProjectRow {
   name: string
   description: string | null
   status: ProjectStatus
-  type: BookType | null
+  type: DocumentType | null
   created_at: string
   updated_at: string
 }

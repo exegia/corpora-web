@@ -18,10 +18,8 @@ import { formatDate, formatRelativeTime } from "@/lib/format"
 import Licences from "@/lib/licenses"
 import Organization from "@/lib/organization"
 import Project, {
-    type BookType,
-    CATEGORIZED_TYPES,
-    type CategoryType,
     type Classification,
+    type DocumentType,
     type LanguageType,
     type ProjectStatus,
     SCRIPTURAL_TYPES,
@@ -90,13 +88,7 @@ function parseClassification(form: FormData): Classification {
                 .filter(Boolean) as LanguageType[],
         }
     }
-    if ((CATEGORIZED_TYPES as readonly string[]).includes(type)) {
-        return {
-            type: type as (typeof CATEGORIZED_TYPES)[number],
-            category: String(form.get("category") ?? "") as CategoryType,
-        }
-    }
-    return { type: type as BookType } as Classification
+    return { type: type as DocumentType } as Classification
 }
 
 export async function clientAction({ request, params }: ActionFunctionArgs) {

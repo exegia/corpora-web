@@ -98,8 +98,6 @@ export async function errorFrom(response: Response): Promise<CorporaApiError> {
 
 /**
  * Fetch with the Supabase bearer token attached whenever a session exists.
- * The deployment currently runs auth_required:false, so this is dormant —
- * but flipping auth on server-side requires no client change (research R4).
  */
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers)
@@ -112,7 +110,11 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     }
     let response: Response
     try {
-        response = await fetch(`${CORPORA_API_URL}${path}`, { ...init, headers })
+        const origin = CORPORA_API_URL.replace(/\/$/, "")
+        // Local corpora-py instances still expose these reads at their original paths.
+        const versionedRead = path === "/capabilities" || path === "/storage" || path.startsWith("/storage/")
+        const url = origin === "https://api.exegia.co" && versionedRead ? `${origin}/v1${path}` : `${origin}${path}`
+        response = await fetch(url, { ...init, headers })
     } catch {
         throw new CorporaApiError("unreachable", "The conversion service could not be reached.")
     }
