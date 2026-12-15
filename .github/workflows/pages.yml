@@ -34,9 +34,27 @@ jobs:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
           permission-contents: write
+      # Plain git instead of a third-party deploy action: the repository allows only
+      # GitHub-owned, verified and listed actions, and an unlisted one fails at startup.
+      # The gh-pages branch becomes an exact copy of build/client (CNAME included).
       - name: Publish the static site
-        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
-        with:
-          token: ${{ steps.publisher.outputs.token }}
-          branch: gh-pages
-          folder: build/client
+        env:
+          TOKEN: ${{ steps.publisher.outputs.token }}
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/gh-pages"
+          git clone --quiet --depth 1 --branch gh-pages \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$site"
+          find "$site" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R build/client/. "$site/"
+          touch "$site/.nojekyll"
+          cd "$site"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages already matches build/client"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Publish ${GITHUB_SHA}"
+          git push --quiet origin gh-pages
