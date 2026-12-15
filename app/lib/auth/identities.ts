@@ -91,7 +91,7 @@ export async function unlinkProvider(identityId: string): Promise<Identity[]> {
  *
  *   - a `delete_current_user()` Postgres function, SECURITY DEFINER, deleting
  *     from auth.users where id = auth.uid(), called through `.rpc()`; or
- *   - an Edge Function in ../corpora-supabase holding the service key.
+ *   - an Edge Function in ../corpora-db holding the service key.
  *
  * Until one exists this throws, and the confirm dialog renders the message
  * inline. It is deliberately a real failure rather than a silent no-op: a
