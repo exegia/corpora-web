@@ -10,7 +10,7 @@
 
 ## 1. Apply the migration
 
-Copy `contracts/schema.sql` into `supabase/migrations/<timestamp>_project_detail.sql`, then apply via the Supabase MCP (`apply_migration`) or CLI (`supabase db push`). It is additive and idempotent-seeded; pre-existing projects are backfilled to the seeded default user.
+   Set up the shared database using the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md).
 
 ## 2. Regenerate database types
 

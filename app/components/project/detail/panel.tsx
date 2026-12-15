@@ -83,7 +83,6 @@ export default function Panel({ project, licenseCatalog, organizations, superadm
                     current={{
                         type: project.type,
                         languages: project.languages,
-                        category: project.category,
                     }}
                 />
                 <OrganizationDialog

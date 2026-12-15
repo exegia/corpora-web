@@ -33,6 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
   vi.resetModules()
 })
 
@@ -45,6 +46,20 @@ async function freshApi() {
 }
 
 describe("corpora-api", () => {
+  it.each([
+    ["https://api.exegia.co", "/v1"],
+    ["http://127.0.0.1:8000", ""],
+  ])("uses the storage and capabilities paths for %s", async (origin, prefix) => {
+    vi.stubEnv("VITE_CORPORA_API_URL", origin)
+    const api = await freshApi()
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, {})).mockResolvedValueOnce(jsonResponse(200, []))
+    await api.fetchCapabilities()
+    await api.listStoredCorpora()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      `${origin}${prefix}/capabilities`, `${origin}${prefix}/storage`,
+    ])
+  })
+
   it("detects source formats, routing .xml to tei and rejecting unknowns", async () => {
     const api = await freshApi()
     expect(api.detectSourceFormat("summa.xml")).toBe("tei")

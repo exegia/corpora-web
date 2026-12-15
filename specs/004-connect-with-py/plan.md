@@ -1,5 +1,7 @@
 # Implementation Plan: Connect the corpus library to the real conversion service
 
+Migration paths below record the original implementation. Shared SQL now lives in [corpora-db](https://github.com/exegia/corpora-db).
+
 **Branch**: `chore/connect-with-py` | **Date**: 2026-08-20 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `specs/004-connect-with-py/spec.md`
 

@@ -1,9 +1,8 @@
-import type { LucideIcon } from "lucide-react"
 import type { useFetcher } from "react-router"
 import type { ActionResult } from "@/components/project/types"
 import type { CatalogLicence } from "@/lib/licenses"
 import type { Organization } from "@/lib/organization"
-import type { BookType, CategoryType, LanguageType, ProjectCreator, ProjectDetail } from "@/lib/projects"
+import type { DocumentType, LanguageType, ProjectCreator, ProjectDetail } from "@/lib/projects"
 
 export type StatusFetcher = ReturnType<typeof useFetcher<ActionResult>>
 
@@ -56,20 +55,15 @@ export interface ClassifyDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     current: {
-        type: BookType | null
+        type: DocumentType | null
         languages: LanguageType[]
-        category: CategoryType | null
     }
 }
 
 export interface TypeLabelProps {
-    type: BookType | ""
+    type: DocumentType | ""
 }
 
-export interface IconLabelProps {
-    icon: LucideIcon
-    text: string
-}
 
 export interface OrganizationDialogProps {
     open: boolean
