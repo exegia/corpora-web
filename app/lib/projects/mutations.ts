@@ -1,24 +1,23 @@
 import { getSupabase } from "@/lib/supabase"
 import {
-    BOOK_TYPES,
-    CATEGORIZED_TYPES,
-    CATEGORY_TYPES,
+    DOCUMENT_TYPES,
+    LANGUAGE_TYPES,
     PROJECT_COLUMNS,
     SCRIPTURAL_TYPES,
 } from "./constants"
 import { DataError } from "./errors"
 import { isProjectReadOnly, refuseStatusChange } from "./rules"
 import type {
-    BookType,
     CategoryType,
     Classification,
+    DocumentType,
     LanguageType,
     ProjectDetail,
     ProjectRow,
     ProjectStatus,
     ProjectSummary,
 } from "./types"
-import { fail, languageOptionsFor, requireNonEmpty, toSummary } from "./utils"
+import { fail, requireNonEmpty, toSummary } from "./utils"
 
 /**
  * Bump projects.updated_at so list ordering reflects child activity (FR-002)
@@ -91,7 +90,7 @@ export async function classifyProject(
   classification: Classification,
 ): Promise<void> {
   const patch: {
-    type: BookType | null
+    type: DocumentType | null
     language: LanguageType[] | null
     category: CategoryType | null
     updated_at: string
@@ -114,21 +113,11 @@ export async function classifyProject(
           "This type requires at least one source language.",
         )
       }
-      const allowed = languageOptionsFor(type)
-      if (languages.some((language) => !allowed.includes(language))) {
-        throw new DataError(
-          "validation",
-          `That language is not available for ${type}.`,
-        )
+      if (languages.some((language) => !LANGUAGE_TYPES.includes(language))) {
+        throw new DataError("validation", "That is not a known source language.")
       }
       patch.language = [...new Set(languages)]
-    } else if ((CATEGORIZED_TYPES as readonly string[]).includes(type)) {
-      const category = "category" in classification ? classification.category : null
-      if (!category || !CATEGORY_TYPES.includes(category)) {
-        throw new DataError("validation", "This type requires a category.")
-      }
-      patch.category = category
-    } else if (!BOOK_TYPES.includes(type)) {
+    } else if (!DOCUMENT_TYPES.includes(type)) {
       throw new DataError("validation", "That is not a valid project type.")
     }
   }

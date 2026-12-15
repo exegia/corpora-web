@@ -9,8 +9,6 @@ import * as rules from "./rules"
 
 export type {
   AttachedLicense,
-  BookType,
-  CategorizedType,
   CategoryType,
   Classification,
   CorpusCommit,
@@ -18,6 +16,7 @@ export type {
   CorpusOption,
   CorpusSource,
   DataErrorCode,
+  DocumentType,
   LanguageType,
   LicenseStatus,
   ProjectCorpus,
@@ -30,9 +29,6 @@ export type {
 } from "./types"
 
 export * from "./constants"
-
-// The one helper the UI needs; the rest of utils.ts is internal plumbing.
-export { languageOptionsFor } from "./utils"
 
 const Project = {
   Errors: errors,

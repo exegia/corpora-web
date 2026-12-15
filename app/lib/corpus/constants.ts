@@ -1,17 +1,5 @@
-import {
-    Book,
-    BookA,
-    BookOpenText,
-    Feather,
-    type LucideIcon,
-    MessageSquareText,
-    MoonStar,
-    NotebookPen,
-    Scroll,
-    ScrollText,
-    UserRound,
-} from "lucide-react"
-import type { BookType } from "../projects"
+import { Book, BookOpenText, FileText, type LucideIcon, Mail } from "lucide-react"
+import type { DocumentType } from "../projects"
 import type { ConversionStatus, ConversionStepId, CorpusType } from "./types"
 import type { JobStatusMessage } from "../api"
 
@@ -20,17 +8,11 @@ export const DOCUMENT_COLUMNS = `id, name, source, path, filename, job_id, uploa
   corpus_type, source_format, licence, language, size_bytes, docs_count,
   nodes, words, status, converted_at, description, toc,
   corpus_commits ( id, sha, message, author_name, author_email, branch, committed_at )`
-export const TYPE_ICONS: Record<BookType, LucideIcon> = {
-    bible: BookOpenText,
-    tanakh: ScrollText,
-    quran: MoonStar,
-    apocrypha: Scroll,
-    commentary: MessageSquareText,
-    lexicon: BookA,
-    biography: UserRound,
-    review: NotebookPen,
-    manuscript: Feather,
-    regular: Book,
+export const TYPE_ICONS: Record<DocumentType, LucideIcon> = {
+    book: Book,
+    scripture: BookOpenText,
+    document: FileText,
+    letter: Mail,
 }
 
 /** Manifest "type" values mapped onto the app's corpus types. */
