@@ -147,7 +147,7 @@ const attachedLicence = {
 const readyDetail: ProjectDetail = {
   ...detail,
   licenses: [attachedLicence],
-  type: "bible",
+  type: "scripture",
   languages: ["hebrew"],
   corpus: {
     id: "d1",
@@ -473,7 +473,7 @@ describe("read-only while in review (003)", () => {
     )
     const request = new Request("http://localhost/project/p1", {
       method: "POST",
-      body: new URLSearchParams({ intent: "classify", type: "regular" }),
+      body: new URLSearchParams({ intent: "classify", type: "letter" }),
     })
     const result = await clientAction({
       request,
@@ -489,7 +489,7 @@ describe("read-only while in review (003)", () => {
 })
 
 describe("details panel — classification (US2)", () => {
-  it("renders Unclassified and swaps the conditional field per type", async () => {
+  it("offers Core's four document types and asks for languages only for scripture", async () => {
     const user = userEvent.setup()
     renderRoute()
 
@@ -499,36 +499,23 @@ describe("details panel — classification (US2)", () => {
     )
 
     await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "bible" }))
-    expect(screen.getByLabelText("Source languages")).toBeInTheDocument()
-    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
-
-    await user.click(screen.getByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "commentary" }))
-    expect(screen.getByLabelText("Category")).toBeInTheDocument()
-    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
-
-    await user.click(screen.getByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "regular" }))
-    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
-    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
-  })
-
-  it("narrows the language options for quran to arabic and english", async () => {
-    const user = userEvent.setup()
-    renderRoute()
-
-    await user.click(await screen.findByRole("button", { name: "Add classification" }))
-    await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "quran" }))
-
-    await user.click(screen.getByLabelText("Source languages"))
     const options = await screen.findAllByRole("option")
     expect(options.map((option) => option.textContent)).toEqual([
-      "Arabic",
-      "English",
+      "Unclassified",
+      "book",
+      "scripture",
+      "document",
+      "letter",
     ])
+    await user.click(await screen.findByRole("option", { name: "scripture" }))
+    expect(screen.getByLabelText("Source languages")).toBeInTheDocument()
+
+    await user.click(screen.getByLabelText("Type"))
+    await user.click(await screen.findByRole("option", { name: "letter" }))
+    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
   })
+
 
   it("blocks saving until the required conditional value is chosen", async () => {
     const user = userEvent.setup()
@@ -536,7 +523,7 @@ describe("details panel — classification (US2)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Add classification" }))
     await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "bible" }))
+    await user.click(await screen.findByRole("option", { name: "scripture" }))
     expect(
       screen.getByRole("button", { name: "Save classification" }),
     ).toBeDisabled()
@@ -554,7 +541,7 @@ describe("details panel — classification (US2)", () => {
     const user = userEvent.setup()
     vi.mocked(Project.Queries.getProject).mockResolvedValue({
       ...detail,
-      type: "bible",
+      type: "scripture",
       languages: ["hebrew"],
     })
     vi.mocked(Project.Mutations.classifyProject).mockResolvedValue()
@@ -565,17 +552,15 @@ describe("details panel — classification (US2)", () => {
       await screen.findByRole("button", { name: "Edit classification" }),
     )
     await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "review" }))
-    await user.click(screen.getByLabelText("Category"))
-    await user.click(await screen.findByRole("option", { name: "literary" }))
+    await user.click(await screen.findByRole("option", { name: "book" }))
+    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
     await user.click(
       screen.getByRole("button", { name: "Save classification" }),
     )
 
     await waitFor(() =>
       expect(Project.Mutations.classifyProject).toHaveBeenCalledWith("p1", {
-        type: "review",
-        category: "literary",
+        type: "book",
       }),
     )
   })
