@@ -715,7 +715,7 @@ export type Database = {
           period: string
           repository: string
           size: string | null
-          type: Database["public"]["Enums"]["book_type"] | null
+          type: string | null
           updated_at: string | null
           uuid: string
           version: number | null
@@ -735,7 +735,7 @@ export type Database = {
           period: string
           repository: string
           size?: string | null
-          type?: Database["public"]["Enums"]["book_type"] | null
+          type?: string | null
           updated_at?: string | null
           uuid?: string
           version?: number | null
@@ -755,7 +755,7 @@ export type Database = {
           period?: string
           repository?: string
           size?: string | null
-          type?: Database["public"]["Enums"]["book_type"] | null
+          type?: string | null
           updated_at?: string | null
           uuid?: string
           version?: number | null
@@ -924,16 +924,6 @@ export type Database = {
       }
     }
     Enums: {
-      book_type:
-        | "bible"
-        | "commentary"
-        | "lexicon"
-        | "biography"
-        | "review"
-        | "manuscript"
-        | "tanakh"
-        | "quran"
-        | "apocrypha"
       category_type:
         | "biblical"
         | "religious"
@@ -1102,17 +1092,6 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      book_type: [
-        "bible",
-        "commentary",
-        "lexicon",
-        "biography",
-        "review",
-        "manuscript",
-        "tanakh",
-        "quran",
-        "apocrypha",
-      ],
       category_type: [
         "biblical",
         "religious",
