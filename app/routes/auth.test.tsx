@@ -189,12 +189,13 @@ describe("/login", () => {
     renderAuth(`/login?redirectTo=${encodeURIComponent("/corpus")}`)
 
     await user.click(await screen.findByRole("button", { name: "Sign up" }))
+    // Wait for a field only the signup form has: the login form also has
+    // "Email", which could match just before navigation replaces it.
     expect(
-      await screen.findByLabelText("Email", {}, { timeout: 3000 }),
+      await screen.findByLabelText("Name", {}, { timeout: 3000 }),
     ).toBeInTheDocument()
-    expect(
-      await screen.findByRole("button", { name: "Login" }, { timeout: 3000 }),
-    ).toBeInTheDocument()
+    expect(screen.getByLabelText("Email")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Login" })).toBeInTheDocument()
   })
 })
 
