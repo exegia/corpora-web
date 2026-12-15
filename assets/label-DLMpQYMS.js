@@ -1,0 +1,1 @@
+import{Da as e,Dr as t}from"./dist-lib-Bd_Pnyf5.js";import{n}from"./button-BrUQGLyT.js";function r({className:r,render:i,...a}){let o={className:n(`inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground sm:text-sm/4`,r),"data-slot":`label`};return t({defaultTagName:`label`,props:e(o,a),render:i})}export{r as t};

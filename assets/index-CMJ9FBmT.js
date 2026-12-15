@@ -1,0 +1,1 @@
+import{t as e}from"./corpus-DEW2JPPF.js";export{e as clientAction};

@@ -1,0 +1,1 @@
+import{t as e}from"./corpus-C2IEOxsD.js";async function t(){return{documents:e.Documents.listCorpusDocuments()}}export{t as clientLoader};
