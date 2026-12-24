@@ -1,17 +1,13 @@
 # Authentication
 
 The screens come from `@exegia/corpora-ui`'s auth blocks, backed by Supabase
-Auth. The whole backend surface is one file,
-[`app/lib/auth.ts`](../app/lib/auth.ts) — route modules import from there and
-never touch `supabase-js`, matching `lib/projects` and `lib/users`.
+Auth. Routes import the auth helpers from [`app/lib/auth/index.ts`](../app/lib/auth/index.ts).
 
-OAuth goes through `@exegia/use-auth` / `@exegia/plugin-supabase-auth`
-(pinned exactly — they move together with the sibling `../corpora-auth` repo).
-`app/lib/auth.ts` lazily calls `configureWeb({ client: getSupabase().auth })`
-before the first binding runs, so the bindings share the app's supabase-js
-session rather than constructing a second GoTrue client that would fight over
-token refresh. Lazy rather than a module-scope side effect because tests mock
-`@/lib/supabase` and the SPA-mode build imports route modules in Node.
+OAuth uses `@exegia/use-auth` and `@exegia/corpora-auth` from the same pinned
+`vendor/corpora-auth` submodule. Run `make install` to build both local packages.
+[`ensureAuthBindings`](../app/lib/auth/oauth.ts) calls `configureWeb({ client: getSupabase().auth })`
+before the first action so the app shares one session and refresh timer. Lazy
+initialization keeps client creation out of Node builds and test imports.
 
 ## Routes
 
@@ -30,11 +26,9 @@ signup confirmation link, or a password-reset link. It exchanges a PKCE `?code=`
 for a session (implicit-flow fragments are consumed by supabase-js itself), then
 redirects to a vetted `?next=`. Only its failure path renders anything.
 
-**OAuth's return leg is different from the emailed links.** `signInWithProvider`
-asks for its landing page explicitly, passing `redirectTo` —
-`/auth/callback?next=…`, absolute — to the web binding, which has supported the
-option since plugin 0.10.0. So the destination rides in the URL exactly as it
-does for an emailed link, and `completeAuthRedirect` reads it off `?next=`. On
+**OAuth redirects.** `signInWithProvider` passes the absolute URL for
+`/auth/callback?next=…` as `redirectTo`. As with email links,
+`completeAuthRedirect` reads the destination from `?next=`. On
 success the provider promise never settles in the starting document (the page
 navigates away); it rejects only when the redirect could not start, with the
 auth kit's user-facing message for the structured error kind.

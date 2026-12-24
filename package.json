@@ -17,7 +17,7 @@
         "@base-ui/react": "1.8.0",
         "@dotenvx/dotenvx": "^2.21.0",
         "@exegia/corpora-ui": "2.0.0",
-        "@exegia/plugin-supabase-auth": "file:vendor/corpora-auth/dist-packages/guest-js",
+        "@exegia/corpora-auth": "file:vendor/corpora-auth/dist-packages/guest-js",
         "@exegia/use-auth": "file:vendor/corpora-auth/dist-packages/react",
         "@supabase/supabase-js": "^2.112.3",
         "@tailwindcss/vite": "^4",
