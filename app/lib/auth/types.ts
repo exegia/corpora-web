@@ -7,7 +7,7 @@
 // submit handler and rendering `error.message`, so every function here throws
 // an `AuthError` whose message is already fit to show a user.
 
-import type { Identity } from "@exegia/plugin-supabase-auth"
+import type { Identity } from "@exegia/corpora-auth"
 import type { Provider } from "@supabase/supabase-js"
 
 export class AuthError extends Error {

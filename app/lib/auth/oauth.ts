@@ -1,4 +1,4 @@
-import { configureWeb } from "@exegia/plugin-supabase-auth/web"
+import { configureWeb } from "@exegia/corpora-auth/web"
 import { authActions, resolveMessage } from "@exegia/use-auth"
 import { getSupabase } from "@/lib/supabase"
 import { DEFAULT_AUTHENTICATED_PATH } from "./constants"
@@ -25,7 +25,7 @@ export function ensureAuthBindings(): void {
 /**
  * Fallback carrier for the post-sign-in destination.
  *
- * From plugin 0.10.0 the destination normally travels in the URL, as the
+ * The destination normally travels in the URL, as the
  * `?next=` on the `redirectTo` handed to GoTrue. This stash covers the case
  * where that does not arrive: `redirectTo` is honoured only if the URL is in
  * the project's Redirect URLs allow-list, and a rejected one is **not** an
@@ -68,8 +68,7 @@ export function consumeOAuthNext(): string | null {
  * `oauthFlowInterrupted`, …).
  *
  * The provider must be enabled in the Supabase dashboard (Authentication →
- * Providers). The return leg is asked for explicitly via `redirectTo`, which
- * the binding has supported since plugin 0.10.0; GoTrue honours it only when
+ * Providers). The browser client passes `redirectTo`. GoTrue honours it only when
  * the URL is allow-listed, and otherwise falls back to the Site URL without
  * complaint — see the note on the sessionStorage stash above.
  */

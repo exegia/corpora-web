@@ -1,16 +1,11 @@
 # Connect Google OAuth to corpora-web
 
-> Implementation prompt authored 2026-08-02, grounded in the `@exegia` auth packages
-> published that day. Paste into a fresh session (branch `feat/connect-google-auth`),
-> or follow it by hand.
-
 ## Goal
 
 Add "Sign in with Google" to corpora-web (React Router 7 client-only SPA, bun, Supabase
-project `ivaecofevxactmmupvyp` in the `exegia` org) using the auth packages published
-2026-08-02: `@exegia/use-auth@0.9.0` and `@exegia/plugin-supabase-auth@0.9.0` (pin both
-exactly; commit the lockfile). Read `docs/auth.md` and the existing supabase client setup
-(`getSupabase()` in `app/lib/auth.ts`, plus the `/auth/callback` route) before writing any
+project `ivaecofevxactmmupvyp` in the `exegia` org) using `@exegia/use-auth` and `@exegia/corpora-auth` from the pinned
+`vendor/corpora-auth` submodule. Run `make install` and commit the lockfile. Read `docs/auth.md` and the existing supabase client setup
+(`getSupabase()` in `app/lib/supabase.ts`, plus the `/auth/callback` route) before writing any
 code.
 
 ## Credentials I may need to provide — ask me, don't guess
@@ -36,10 +31,10 @@ When I create the Google client, its **Authorized redirect URI** must be
   URLs card once silently failed to save — re-read the values after saving to confirm
   they persisted.
 
-## App side — how the new package works (v0.9.0 facts, verify against its README)
+## App side — browser client setup
 
 - At web-app startup, before any hook/binding runs:
-  `import { configureWeb } from "@exegia/plugin-supabase-auth/web"` and call
+  `import { configureWeb } from "@exegia/corpora-auth/web"` and call
   `configureWeb({ client: getSupabase().auth })` so the bindings share the app's existing
   supabase-js client and session state. Anything called earlier rejects
   `{ kind: "configuration" }`.
