@@ -7,7 +7,7 @@
 
 ## Commands — use `bun`, not npm
 ```bash
-bun install                          # CI uses --frozen-lockfile (via make ci)
+make install                         # prepare auth submodule, then install the app
 bun run dev                          # dotenvx run -- react-router dev (don't run in agent; use preview harness)
 bun run typecheck                    # dotenvx run -- react-router typegen && tsc — generates .react-router/types/
 bun run lint                         # oxlint — ~35 only-export-components warnings on route modules are expected
