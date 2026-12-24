@@ -8,8 +8,8 @@
         "@base-ui/react": "1.8.0",
         "@dotenvx/dotenvx": "^2.21.0",
         "@exegia/corpora-ui": "2.0.0",
-        "@exegia/plugin-supabase-auth": "0.12.0",
-        "@exegia/use-auth": "0.12.0",
+        "@exegia/plugin-supabase-auth": "file:vendor/corpora-auth/dist-packages/guest-js",
+        "@exegia/use-auth": "file:vendor/corpora-auth/dist-packages/react",
         "@supabase/supabase-js": "^2.112.3",
         "@tailwindcss/vite": "^4",
         "buffer": "^6.0.3",
@@ -217,11 +217,11 @@
 
     "@exegia/corpora-ui": ["@exegia/corpora-ui@2.0.0", "", { "dependencies": { "@base-ui/react": "^1.8.0", "@exegia/specular": "^0.1.2", "@fumadocs/story": "^1.3.0", "@omsimos/react-highlight-popover": "^1.4.1", "@remixicon/react": "^4.9.0", "@samasante/liquid-glass": "^0.1.1", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "cn": "^0.2.6", "cuelume": "^0.2.2", "frimousse": "^0.3.0", "fumadocs-core": "^16.15.10", "fumadocs-mdx": "^15.4.0", "fumadocs-ui": "npm:@fumadocs/base-ui@^16.15.10", "fumapress": "^1.3.0", "iconsax-reactjs": "^0.0.8", "lucide": "^1.45.0", "lucide-react": "^1.45.0", "morphicons": "^1.7.1", "motion": "^13.2.0", "motion-icons-react": "^1.1.0", "motion-panels": "^0.5.2", "react-markdown": "^10.1.0", "recharts": "^3.10.1", "tailwind-animations": "^1.0.2", "tailwind-merge": "^3.6.0" }, "peerDependencies": { "jotai": "^3.0.0", "react": "^19.2.0", "react-dom": "^19.2.0" } }, "sha512-SJSHj7xiR2DrKhWU/S7q6WAeUf8/TX34Uw561+WE1sTI5Z4k0bEr1Wu4fJfvMcugf4aDa1bA2kXxXQbTGFeFiw=="],
 
-    "@exegia/plugin-supabase-auth": ["@exegia/plugin-supabase-auth@0.12.0", "", { "dependencies": { "@supabase/auth-js": "^2.111.0", "@tauri-apps/api": "^2.11.1" } }, "sha512-sxjl2x6CYkMubaK9zCZ7dmi0VhiP9CfI7TyczaZjvrm8DnC3CTXLQ4ujTARL82EJ/UHLWPvM8tL8cAy7m7N6wQ=="],
+    "@exegia/plugin-supabase-auth": ["@exegia/plugin-supabase-auth@file:vendor/corpora-auth/dist-packages/guest-js", { "dependencies": { "@supabase/auth-js": "^2.111.0", "@tauri-apps/api": "^2.11.1" } }],
 
     "@exegia/specular": ["@exegia/specular@0.1.2", "", { "peerDependencies": { "react": "^19", "tailwind-merge": "^3", "tailwindcss": "^4.1 <5" }, "optionalPeers": ["react", "tailwind-merge"] }, "sha512-BvHD8kS5VV66Spa3VZf1RJ3HOrDUybjO2KQky4YLapIZZ4XklIlhtcXLFSPxLzWxpIaTukBqkDCNJF1RngbZgA=="],
 
-    "@exegia/use-auth": ["@exegia/use-auth@0.12.0", "", { "dependencies": { "@exegia/plugin-supabase-auth": "0.12.0", "zod": "^4.4.3" }, "peerDependencies": { "react": "^19.2.8", "react-dom": "^19.2.8" } }, "sha512-bCKs7NUxuY1EZosrCXmLnHL+IcNwR42S+cbm089lVH0+ioVWS76oDbidmtG0PasVn//9tg5kwFhy10NqoRJGPw=="],
+    "@exegia/use-auth": ["@exegia/use-auth@file:vendor/corpora-auth/dist-packages/react", { "dependencies": { "zod": "^4.6.6" }, "peerDependencies": { "@exegia/plugin-supabase-auth": "0.14.0", "react": "^19.2.8", "react-dom": "^19.2.8" } }],
 
     "@exodus/bytes": ["@exodus/bytes@1.15.1", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-S6mL0yNB/Abt9Ei4tq8gDhcczc4S3+vQ4ra7vxnAf+YHC02srtqxKKZghx2Dq6p0e66THKwR6r8N6P95wEty7Q=="],
 
@@ -1619,7 +1619,7 @@
 
     "zbsearch": ["zbsearch@4.0.0", "", {}, "sha512-gm4zfO31n2ZdruTTRQoWVWO4Q2+zrDt2GlrvIc+5JulRQNAm4IanCxER82vQ7Ug96FYkGqWUJBXFe1kGAcDWaQ=="],
 
-    "zod": ["zod@4.4.3", "", {}, "sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ=="],
+    "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 
     "zwitch": ["zwitch@2.0.4", "", {}, "sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A=="],
 
