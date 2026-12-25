@@ -4,7 +4,7 @@ import Logo from "@/components/logo"
 export default function AuthLogo() {
     return (
         <div className="mb-6 flex w-full flex-row items-center justify-start gap-2">
-            <Logo className="size-10 rotate-12 fill-amber-400" />
+            <Logo className="size-10 fill-corpora-mark" />
             <h2 className="font-serif text-2xl">Corpora</h2>
         </div>
     )

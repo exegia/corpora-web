@@ -32,7 +32,7 @@ export default function Drawer({ user }: DrawerProps) {
     return (
         <Sidebar variant="inset">
             <SidebarHeader className="flex flex-row items-center justify-center">
-                <Logo className="h-8 w-8 rotate-12 transform fill-amber-400" />
+                <Logo className="h-8 w-8 fill-corpora-mark" />
                 <span className="font-serif text-2xl font-medium text-foreground">Corpora</span>
             </SidebarHeader>
             <SidebarContent>
