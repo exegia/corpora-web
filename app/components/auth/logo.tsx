@@ -6,7 +6,8 @@ export default function AuthLogo() {
     return (
         <div className="mb-6 flex w-full flex-row items-center justify-start gap-1">
             <Logo className="size-10 fill-corpora-mark" />
-            <Wordmark className="h-10 w-auto text-foreground" />
+            {/* The auth card forces any svg without a `size-*` class into a 2rem square. */}
+            <Wordmark className="size-auto h-10 text-foreground" />
         </div>
     )
 }
