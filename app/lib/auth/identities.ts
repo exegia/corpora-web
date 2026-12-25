@@ -3,7 +3,7 @@ import {
   isAuthError as isBindingAuthError,
   linkIdentity as webLinkIdentity,
   unlinkIdentity as webUnlinkIdentity,
-} from "@exegia/plugin-supabase-auth/web"
+} from "@exegia/corpora-auth/web"
 import { resolveMessage } from "@exegia/use-auth"
 import {
   callbackUrl,

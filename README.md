@@ -14,9 +14,15 @@ Web companion app for Corpora.
 ## Getting started
 
 ```bash
-bun install
+make install
 bun run dev
 ```
+
+`make install` checks out the pinned `vendor/corpora-auth` submodule and builds its
+bindings and React hooks before Bun installs the app. Use Git, Make, Bun and Node 24.
+After pulling a new submodule revision, run `make install` again. To upgrade auth,
+fetch its tags, check out a reviewed tag inside the submodule and stage the new
+gitlink before running `make install`. Commit the pointer and any app lockfile changes together.
 
 ## Scripts
 
