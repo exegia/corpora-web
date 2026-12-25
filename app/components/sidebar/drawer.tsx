@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Spinner } from "@/components/ui/spinner"
 import { default as Logo } from "@/components/logo"
+import Wordmark from "@/components/logo/wordmark"
 import ProfileCard from "@/components/sidebar/profile-card"
 import type { DrawerProps } from "@/components/sidebar/types"
 import { cn } from "@/lib/utils"
@@ -32,8 +33,8 @@ export default function Drawer({ user }: DrawerProps) {
     return (
         <Sidebar variant="inset">
             <SidebarHeader className="flex flex-row items-center justify-center">
-                <Logo className="h-8 w-8 rotate-12 transform fill-amber-400" />
-                <span className="font-serif text-2xl font-medium text-foreground">Corpora</span>
+                <Logo className="h-8 w-8 fill-corpora-mark" />
+                <Wordmark className="h-8 w-auto text-foreground" />
             </SidebarHeader>
             <SidebarContent>
                 <SidebarGroup>

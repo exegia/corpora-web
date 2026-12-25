@@ -48,6 +48,7 @@
   --secondary-foreground: light-dark(var(--color-neutral-800), var(--color-neutral-100));
   --success: var(--color-emerald-500);
   --success-foreground: light-dark(var(--color-emerald-700), var(--color-emerald-400));
+  --corpora-mark: light-dark(#ca8900, #ffb71e);
   --warning: var(--color-amber-500);
   --warning-foreground: light-dark(var(--color-amber-700), var(--color-amber-400));
   --chart-1: light-dark(var(--color-orange-600), var(--color-blue-700));
@@ -124,6 +125,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-corpora-mark: var(--corpora-mark);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-chart-1: var(--chart-1);
