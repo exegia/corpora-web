@@ -47,7 +47,9 @@ help: ## List available targets
 
 # --- development ------------------------------------------------------------ #
 
-install: ## Install dependencies
+install: ## Prepare the pinned auth submodule before resolving app dependencies
+	git submodule update --init -- vendor/corpora-auth
+	$(MAKE) -C vendor/corpora-auth submodule
 	$(BUN) install $(INSTALL_FLAGS)
 
 dev: ## Start the React Router dev server
