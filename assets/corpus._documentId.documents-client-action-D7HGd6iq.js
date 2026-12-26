@@ -1,1 +1,0 @@
-import{n as e}from"./corpus._documentId-Cgk_UqPv.js";export{e as clientAction};

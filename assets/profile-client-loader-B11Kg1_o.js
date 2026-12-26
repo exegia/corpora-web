@@ -1,0 +1,1 @@
+import{m as e,r as t}from"./auth-BqOpc2_s.js";import{t as n}from"./profile-G9fRkKSt.js";async function r(){let[r,i]=await Promise.all([e(),n.GetSet.getProfile()]);return{profile:i,email:r?.email??``,emailConfirmed:r?.emailConfirmed??!1,identities:t().catch(()=>null)}}export{r as clientLoader};

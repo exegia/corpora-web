@@ -1,0 +1,1 @@
+import{t as e}from"./profile-BDj00Tlx.js";export{e as clientAction};

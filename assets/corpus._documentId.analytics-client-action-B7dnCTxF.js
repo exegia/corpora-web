@@ -1,0 +1,1 @@
+import{n as e}from"./corpus._documentId-Cly1gLPg.js";export{e as clientAction};
