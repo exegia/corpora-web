@@ -1,6 +1,14 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/corpora-dark.svg">
+    <img src=".github/assets/corpora-light.svg" alt="Corpora" width="320">
+  </picture>
+
 # corpora-web
 
 Web companion app for Corpora.
+
+</div>
 
 ## Stack
 
