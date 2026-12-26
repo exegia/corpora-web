@@ -18,7 +18,7 @@ erDiagram
 
 ## Vocabularies (text + CHECK, research R1)
 
-Source of truth: `corpora-tauri/packages` domain enums. Stored as the exact persisted strings.
+Source of truth: shared corpus-core domain enums. Stored as the exact persisted strings.
 
 | Vocabulary | Values | Used by |
 | --- | --- | --- |

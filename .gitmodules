@@ -1,0 +1,3 @@
+[submodule "vendor/corpora-auth"]
+	path = vendor/corpora-auth
+	url = https://github.com/exegia/corpora-auth.git

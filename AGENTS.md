@@ -3,11 +3,11 @@
 ## Stack
 - React Router 8 framework mode, **SPA** (`ssr: false` in `react-router.config.ts`) — every route uses `clientLoader`/`clientAction`, no server. Static output in `build/client/`.
 - Vite + Tailwind v4 (`@tailwindcss/vite`) + Base UI via `@exegia/corpora-ui` (sibling checkout `../corpora-ui/react`, vendored re-exports in `app/components/ui/`).
-- Supabase (`@supabase/supabase-js` + `@exegia/use-auth` / `@exegia/plugin-supabase-auth`). Bun is the package manager. Node 24 in CI (`.github/actions/setup`).
+- Supabase (`@supabase/supabase-js` + `@exegia/use-auth` / `@exegia/corpora-auth`). Bun is the package manager. Node 24 in CI (`.github/actions/setup`).
 
 ## Commands — use `bun`, not npm
 ```bash
-bun install                          # CI uses --frozen-lockfile (via make ci)
+make install                         # prepare auth submodule, then install the app
 bun run dev                          # dotenvx run -- react-router dev (don't run in agent; use preview harness)
 bun run typecheck                    # dotenvx run -- react-router typegen && tsc — generates .react-router/types/
 bun run lint                         # oxlint — ~35 only-export-components warnings on route modules are expected

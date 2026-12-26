@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using the metadata from this file.
+type: software
+title: corpora-web
+authors:
+- family-names: De Freitas
+  given-names: Emmanuel
+repository-code: https://github.com/exegia/corpora-web
+url: https://corpora.exegia.co
+abstract: Corpora web application.
+version: 5.0.2
+date-released: 2026-12-26
