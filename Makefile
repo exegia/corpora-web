@@ -47,9 +47,7 @@ help: ## List available targets
 
 # --- development ------------------------------------------------------------ #
 
-install: ## Prepare the pinned auth submodule before resolving app dependencies
-	git submodule update --init -- vendor/corpora-auth
-	$(MAKE) -C vendor/corpora-auth submodule
+install: ## Install dependencies
 	$(BUN) install $(INSTALL_FLAGS)
 
 dev: ## Start the React Router dev server
@@ -97,7 +95,12 @@ next-version: ## Print the version after the newest vX.Y.Z tag (BUMP=major|minor
 version-set: ## Write VERSION into package.json (env: VERSION)
 	@set -eu; : "$${VERSION:?VERSION is required}"; \
 	npm pkg set version="$$VERSION"; \
-	echo "package.json is now $$VERSION"
+	echo "package.json is now $$VERSION"; \
+	if [ -f CITATION.cff ]; then \
+	  awk -v ver="$$VERSION" -v d="$$(date -u +%Y-%m-%d)" '/^version:/{print "version: " ver; vd=1; next} /^date-released:/{print "date-released: " d; dd=1; next} {print} END{if(!vd)print "version: " ver; if(!dd)print "date-released: " d}' CITATION.cff > CITATION.cff.tmp; \
+	  mv CITATION.cff.tmp CITATION.cff; \
+	  echo "  CITATION.cff is now $$VERSION"; \
+	fi
 
 release-notes: ## Print a markdown changelog for RANGE (default origin/main..HEAD)
 	@git log --no-merges --reverse --pretty='- %s' $(RANGE) | grep . \
@@ -299,6 +302,7 @@ cut-release: ## Cut or refresh release/v<VERSION> from origin/next (env: VERSION
 	fi; \
 	$(MAKE) -s --no-print-directory version-set VERSION="$$version"; \
 	git add package.json; \
+	if [ -f CITATION.cff ]; then git add CITATION.cff; fi; \
 	if git diff --cached --quiet; then \
 	  echo "package.json already $$version"; \
 	else \
