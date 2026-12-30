@@ -86,3 +86,5 @@ and reopen the PR to get a fresh one.
    [docs/data-loading.md](docs/data-loading.md).
 2. **A duplicate `view-transition-name` aborts the whole transition** — silently,
    with no console error. See [docs/motion.md](docs/motion.md).
+
+@AGENTS.md
