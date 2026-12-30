@@ -1,11 +1,11 @@
-import { createRequire } from "node:module"
-import path from "node:path"
 import { reactRouter } from "@react-router/dev/vite"
 import tailwindcss from "@tailwindcss/vite"
+import { createRequire } from "node:module"
+import path from "node:path"
 // vitest/config, not vite: as of vite 8.2, the `test` key below is not part of
 // vite's own UserConfig, and the triple-slash reference no longer widens it.
-import { defineConfig } from "vitest/config"
 import devtoolsJson from "vite-plugin-devtools-json"
+import { defineConfig } from "vitest/config"
 
 // A git worktree has no node_modules of its own — every dep resolves up to the
 // main checkout, which sits outside vite's root. Without this, /@fs requests
@@ -44,8 +44,8 @@ export default defineConfig({
             "motion-panels",
             "react-markdown",
             "recharts",
-            "@exegia/plugin-supabase-auth",
-            "@exegia/plugin-supabase-auth/web",
+            "@exegia/corpora-auth",
+            "@exegia/corpora-auth/web",
             "@exegia/use-auth",
             "@supabase/supabase-js",
             "buffer",

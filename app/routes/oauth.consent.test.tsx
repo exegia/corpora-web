@@ -1,8 +1,8 @@
-import OAuthConsentRoute, { clientLoader as consentLoader } from "@/routes/oauth.consent"
-import { render, screen, waitFor } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { createRoutesStub } from "react-router"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import OAuthConsentRoute, { clientLoader as consentLoader } from "@/routes/oauth.consent";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createRoutesStub } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mocked at the Supabase boundary, like auth.test.tsx: the real guard and the
 // real `lib/auth` mapping run, only the network is faked.
@@ -15,6 +15,7 @@ const { authApi } = vi.hoisted(() => ({
             denyAuthorization: vi.fn(),
         },
     },
+  },
 }))
 
 vi.mock("@/lib/supabase", () => ({ getSupabase: () => ({ auth: authApi }) }))
@@ -62,6 +63,24 @@ describe("/oauth/consent", () => {
         expect(await screen.findByText("login screen")).toBeInTheDocument()
         expect(authApi.oauth.getAuthorizationDetails).not.toHaveBeenCalled()
     })
+    authApi.oauth.getAuthorizationDetails.mockReturnValueOnce(pending)
+    renderAt("/oauth/consent?authorization_id=auth-1")
+    expect(await screen.findByRole("status", { name: "Loading authorization request" })).toBeInTheDocument()
+    finish()
+    expect(await screen.findByRole("button", { name: "Approve" })).toBeInTheDocument()
+  })
+
+    it("shows the consent skeleton while the details load", async () => {
+        let finish!: () => void
+        const pending = new Promise(resolve => {
+            finish = () => resolve({ data: DETAILS, error: null })
+        })
+        authApi.oauth.getAuthorizationDetails.mockReturnValueOnce(pending)
+        renderAt("/oauth/consent?authorization_id=auth-1")
+        expect(await screen.findByRole("status", { name: "Loading authorization request" })).toBeInTheDocument()
+        finish()
+        expect(await screen.findByRole("button", { name: "Approve" })).toBeInTheDocument()
+    })
 
     it("shows who is asking, as whom, for what, and where it returns", async () => {
         renderAt("/oauth/consent?authorization_id=auth-1")
@@ -72,6 +91,7 @@ describe("/oauth/consent", () => {
         expect(screen.getByText("http://localhost:6274/oauth/callback")).toBeInTheDocument()
         expect(authApi.oauth.getAuthorizationDetails).toHaveBeenCalledWith("auth-1")
     })
+    renderAt("/oauth/consent?authorization_id=auth-1")
 
     it("approves and hands the browser back to the client", async () => {
         authApi.oauth.approveAuthorization.mockResolvedValue({
@@ -80,7 +100,14 @@ describe("/oauth/consent", () => {
         })
         renderAt("/oauth/consent?authorization_id=auth-1")
 
-        await userEvent.click(await screen.findByRole("button", { name: "Approve" }))
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith("http://localhost:6274/oauth/callback?code=abc"),
+    )
+    expect(authApi.oauth.approveAuthorization).toHaveBeenCalledWith("auth-1", {
+      skipBrowserRedirect: true,
+    })
+    expect(authApi.oauth.denyAuthorization).not.toHaveBeenCalled()
+  })
 
         await waitFor(() => expect(assign).toHaveBeenCalledWith("http://localhost:6274/oauth/callback?code=abc"))
         expect(authApi.oauth.approveAuthorization).toHaveBeenCalledWith("auth-1", {
@@ -88,6 +115,7 @@ describe("/oauth/consent", () => {
         })
         expect(authApi.oauth.denyAuthorization).not.toHaveBeenCalled()
     })
+    renderAt("/oauth/consent?authorization_id=auth-1")
 
     it("denies without approving", async () => {
         authApi.oauth.denyAuthorization.mockResolvedValue({
@@ -102,6 +130,7 @@ describe("/oauth/consent", () => {
         expect(assign.mock.calls[0][0]).toContain("error=access_denied")
         expect(authApi.oauth.approveAuthorization).not.toHaveBeenCalled()
     })
+    renderAt("/oauth/consent?authorization_id=auth-1")
 
     it("explains a request that cannot be loaded instead of offering Approve", async () => {
         authApi.oauth.getAuthorizationDetails.mockResolvedValue({
@@ -119,5 +148,44 @@ describe("/oauth/consent", () => {
 
         expect(await screen.findByText(/missing its authorization request/)).toBeInTheDocument()
         expect(authApi.oauth.getAuthorizationDetails).not.toHaveBeenCalled()
+    })
+
+    it("rejects a malformed authorization ID before calling the SDK", async () => {
+        renderAt("/oauth/consent?authorization_id=bad%2Fid")
+        expect(await screen.findByText(/Invalid authorization request/)).toBeInTheDocument()
+        expect(authApi.oauth.getAuthorizationDetails).not.toHaveBeenCalled()
+    })
+
+    it("requires the same signed-in account when deciding", async () => {
+        renderAt("/oauth/consent?authorization_id=auth-1")
+        const button = await screen.findByRole("button", { name: "Approve" })
+        authApi.getSession.mockResolvedValue({
+            data: { session: { user: { id: "u-2", email: "other@example.com" } } },
+            error: null,
+        })
+        await userEvent.click(button)
+        expect(await screen.findByRole("alert")).toHaveTextContent("account changed")
+        expect(authApi.oauth.approveAuthorization).not.toHaveBeenCalled()
+    })
+
+    it("hands a preapproved request directly to the registered callback", async () => {
+        const callback = "https://client.example.com/auth?code=abc"
+        authApi.oauth.getAuthorizationDetails.mockResolvedValue({
+            data: { redirect_url: callback },
+            error: null,
+        })
+        renderAt("/oauth/consent?authorization_id=auth-1")
+        await waitFor(() => expect(assign).toHaveBeenCalledWith(callback))
+        expect(authApi.oauth.approveAuthorization).not.toHaveBeenCalled()
+    })
+
+    it("refuses a non-web preapproved callback", async () => {
+        authApi.oauth.getAuthorizationDetails.mockResolvedValue({
+            data: { redirect_url: "data:text/plain,invalid" },
+            error: null,
+        })
+        renderAt("/oauth/consent?authorization_id=auth-1")
+        expect(await screen.findByText(/unsupported callback/)).toBeInTheDocument()
+        expect(assign).not.toHaveBeenCalled()
     })
 })

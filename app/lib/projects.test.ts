@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
-import Project, { languageOptionsFor, type ProjectDetail } from "@/lib/projects"
-import { getSupabase } from "@/lib/supabase"
+import Project, { type ProjectDetail } from "@/lib/projects";
+import { getSupabase } from "@/lib/supabase";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/supabase", () => ({ getSupabase: vi.fn() }))
 
@@ -43,7 +43,7 @@ function createBuilder(table: string, result: MockResult): MockBuilder {
 }
 
 /** Queue of results consumed in from() call order; records builders for asserts. */
-function mockSupabase(results: MockResult[]) {
+function mockSupabase(results: MockResult[], lookup: MockResult = { data: null, error: null }) {
   const builders: MockBuilder[] = []
   const queue = [...results]
   const from = vi.fn((table: string) => {
@@ -52,8 +52,9 @@ function mockSupabase(results: MockResult[]) {
     builders.push(builder)
     return builder
   })
-  vi.mocked(getSupabase).mockReturnValue({ from } as never)
-  return { from, builders }
+  const rpc = vi.fn().mockResolvedValue(lookup)
+  vi.mocked(getSupabase).mockReturnValue({ from, rpc } as never)
+  return { from, rpc, builders }
 }
 
 const projectRow = {
@@ -139,6 +140,7 @@ describe("createProject", () => {
 function makeDetail(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
   return {
     id: "p1",
+    ownerId: "u1",
     name: "Peshitta Study",
     description: null,
     status: "draft",
@@ -171,7 +173,7 @@ const attachedLicence = {
 
 const readyDetail = makeDetail({
   licenses: [attachedLicence],
-  type: "bible",
+  type: "scripture",
   languages: ["hebrew"],
   corpus: {
     id: "d1",
@@ -236,19 +238,6 @@ describe("status workflow (003)", () => {
     expect(Project.Rules.isProjectReadOnly("published")).toBe(false)
   })
 
-  it("narrows the language vocabulary for quran and bible", () => {
-    expect(languageOptionsFor("quran")).toEqual(["arabic", "english"])
-    expect(languageOptionsFor("bible")).toEqual([
-      "greek",
-      "aramaic",
-      "hebrew",
-      "latin",
-      "french",
-      "english",
-      "syriac",
-    ])
-    expect(languageOptionsFor("tanakh").length).toBeGreaterThan(7)
-  })
 })
 
 describe("updateProjectStatus", () => {
@@ -357,13 +346,12 @@ const creatorRow = { id: "u1", name: "Ada Researcher", username: "ada" }
 /** Full detail row shape as the nested select returns it (002/003). */
 const detailRow = {
   ...projectRow,
+  owner_id: "u1",
   language: null,
   category: null,
-  corpus_documents: null,
   user_directory: creatorRow,
   organizations: null,
   project_licences: [],
-  project_corpora: [],
   corpus_commits: [],
 }
 
@@ -373,35 +361,11 @@ describe("getProject", () => {
     expect(await Project.Queries.getProject("gone")).toBeNull()
   })
 
-  it("surfaces stale corpora via available=false and tolerates missing corpus rows", async () => {
-    mockSupabase([
-      {
-        data: {
-          ...detailRow,
-          project_corpora: [
-            {
-              corpus_id: "c1",
-              linked_at: "2026-07-03T00:00:00Z",
-              corpora: {
-                uid: "u1",
-                name: "Peshitta OT",
-                language: "Aramaic",
-                type: "bible",
-                category: "religious",
-                version: "1.0.0",
-                available: false,
-              },
-            },
-            { corpus_id: "c2", linked_at: "2026-07-04T00:00:00Z", corpora: null },
-          ],
-        },
-        error: null,
-      },
-    ])
+  it("loads the trusted owner and leaves managed corpus links to the API", async () => {
+    mockSupabase([{ data: detailRow, error: null }])
     const project = await Project.Queries.getProject("p1")
-    expect(project?.corpora).toHaveLength(2)
-    expect(project?.corpora[0].corpus?.available).toBe(false)
-    expect(project?.corpora[1].corpus).toBeNull()
+    expect(project?.ownerId).toBe("u1")
+    expect(project?.corpora).toEqual([])
   })
 
   it("maps creator, organization, and attached licenses (002)", async () => {
@@ -409,7 +373,7 @@ describe("getProject", () => {
       {
         data: {
           ...detailRow,
-          type: "bible",
+          type: "scripture",
           language: ["aramaic"],
           organizations: { id: "o1", name: "Peshitta Institute", website: null },
           project_licences: [
@@ -455,9 +419,9 @@ describe("getProject", () => {
 
 describe("classifyProject", () => {
   it.each([
-    ["scriptural type + languages", { type: "bible", languages: ["hebrew", "greek"] }, { type: "bible", language: ["hebrew", "greek"], category: null }],
-    ["categorized type + category", { type: "review", category: "literary" }, { type: "review", language: null, category: "literary" }],
-    ["neutral type", { type: "regular" }, { type: "regular", language: null, category: null }],
+    ["scripture + languages", { type: "scripture", languages: ["hebrew", "greek"] }, { type: "scripture", language: ["hebrew", "greek"], category: null }],
+    ["a type without languages", { type: "letter" }, { type: "letter", language: null, category: null }],
+    ["the default type", { type: "document" }, { type: "document", language: null, category: null }],
     ["cleared classification", null, { type: null, language: null, category: null }],
   ] as const)(
     "writes %s atomically in one update",
@@ -472,9 +436,9 @@ describe("classifyProject", () => {
   )
 
   it.each([
-    ["scriptural type without a language", { type: "bible", languages: [] }],
-    ["quran with a language outside its vocabulary", { type: "quran", languages: ["hebrew"] }],
-    ["categorized type without a category", { type: "commentary" }],
+    ["scripture without a language", { type: "scripture", languages: [] }],
+    ["scripture with an unknown language", { type: "scripture", languages: ["klingon"] }],
+    ["a type Core replaced", { type: "bible", languages: ["hebrew"] }],
     ["unknown type", { type: "novel" }],
   ] as const)("rejects %s before any network call", async (_label, input) => {
     const { from } = mockSupabase([])
@@ -487,7 +451,7 @@ describe("classifyProject", () => {
   it("maps a missing row to not-found", async () => {
     mockSupabase([{ data: null, error: null }])
     await expect(
-      Project.Mutations.classifyProject("gone", { type: "regular" }),
+      Project.Mutations.classifyProject("gone", { type: "book" }),
     ).rejects.toMatchObject({ code: "not-found" })
   })
 })
@@ -517,74 +481,12 @@ describe("setProjectOrganization", () => {
   })
 })
 
-describe("listCorpusOptions", () => {
-  it("flags corpora already linked to the project", async () => {
-    mockSupabase([
-      {
-        data: [
-          { id: "c1", name: "A", language: null, type: null, available: true },
-          { id: "c2", name: "B", language: null, type: null, available: true },
-        ],
-        error: null,
-      },
-      { data: [{ corpus_id: "c2" }], error: null },
-    ])
-    const options = await Project.Queries.listCorpusOptions("p1")
-    expect(options.map((o) => [o.id, o.alreadyLinked])).toEqual([
-      ["c1", false],
-      ["c2", true],
-    ])
-  })
-})
-
-describe("linkCorpus", () => {
-  it("maps a duplicate link (23505) to already-linked and skips the touch", async () => {
-    const { from } = mockSupabase([
-      { data: null, error: { code: "23505", message: "duplicate key" } },
-    ])
-    await expect(Project.Mutations.linkCorpus("p1", "c1")).rejects.toMatchObject({
-      code: "already-linked",
-    })
-    expect(from).toHaveBeenCalledTimes(1)
-  })
-
-  it("inserts the link and bumps the project's updated_at", async () => {
-    const { builders } = mockSupabase([
-      { data: null, error: null },
-      { data: null, error: null },
-    ])
-    await Project.Mutations.linkCorpus("p1", "c1")
-    expect(builders[0].table).toBe("project_corpora")
-    expect(builders[0].insert).toHaveBeenCalledWith({
-      project_id: "p1",
-      corpus_id: "c1",
-    })
-    expect(builders[1].table).toBe("projects")
-    expect(builders[1].update).toHaveBeenCalled()
-  })
-})
-
-describe("unlinkCorpus", () => {
-  it("deletes only the join row — never the corpus — and touches the project", async () => {
-    const { builders, from } = mockSupabase([
-      { data: null, error: null },
-      { data: null, error: null },
-    ])
-    await Project.Mutations.unlinkCorpus("p1", "c1")
-    expect(builders[0].table).toBe("project_corpora")
-    expect(builders[0].delete).toHaveBeenCalled()
-    expect(from).not.toHaveBeenCalledWith("corpora")
-    expect(builders[1].table).toBe("projects")
-  })
-})
-
 describe("getProject corpus mapping (003)", () => {
   it("maps the imported corpus document and its history newest-first", async () => {
-    mockSupabase([
+    const { rpc, builders } = mockSupabase([
+      { data: detailRow, error: null },
       {
         data: {
-          ...detailRow,
-          corpus_documents: {
             id: "d1",
             name: "peshitta",
             source: "upload",
@@ -611,11 +513,10 @@ describe("getProject corpus mapping (003)", () => {
                 committed_at: "2026-07-05T00:00:00Z",
               },
             ],
-          },
         },
         error: null,
       },
-    ])
+    ], { data: "d1", error: null })
     const project = await Project.Queries.getProject("p1")
     expect(project?.corpus).toEqual({
       id: "d1",
@@ -629,6 +530,8 @@ describe("getProject corpus mapping (003)", () => {
       "e4f5a6b",
       "a1b2c3d",
     ])
+    expect(rpc).toHaveBeenCalledWith("corpora_project_document_id", { p_project: "p1" })
+    expect(builders[1].eq).toHaveBeenCalledWith("id", "d1")
   })
 
   it("returns a null corpus when no upload or URL is recorded", async () => {
@@ -637,6 +540,17 @@ describe("getProject corpus mapping (003)", () => {
     expect(project?.corpus).toBeNull()
     expect(project?.commits).toEqual([])
   })
+
+    it("keeps public project details available when the lookup is denied", async () => {
+        const { from } = mockSupabase([{ data: detailRow, error: null }], {
+            data: null,
+            error: { message: "not signed in" },
+        })
+        const project = await Project.Queries.getProject("p1")
+        expect(project?.name).toBe(projectRow.name)
+        expect(project?.corpus).toBeNull()
+        expect(from).toHaveBeenCalledTimes(1)
+    })
 })
 
 describe("DataError", () => {

@@ -1,8 +1,4 @@
 import { Blocks } from "@/components/blocks"
-import { useState } from "react"
-import { useFetcher } from "react-router"
-import { Button } from "@exegia/corpora-ui"
-import { Card, CardFrame, CardFrameHeader, CardFrameTitle, CardPanel } from "@/components/ui/card"
 import ClassificationField from "@/components/project/detail/classification-field"
 import ClassifyDialog from "@/components/project/detail/classify-dialog"
 import CreatorPreview from "@/components/project/detail/creator-preview"
@@ -12,6 +8,10 @@ import StatusCard from "@/components/project/detail/status-card"
 import type { PanelProps } from "@/components/project/detail/types"
 import LicenseSection from "@/components/project/license/section"
 import type { ActionResult } from "@/components/project/types"
+import { Card, CardFrame, CardFrameHeader, CardFrameTitle, CardPanel } from "@/components/ui/card"
+import { Button } from "@exegia/corpora-ui"
+import { useState } from "react"
+import { useFetcher } from "react-router"
 
 /** Project metadata card (002, SC-001): every detail field in one view. */
 export default function Panel({ project, licenseCatalog, organizations, superadmin, readOnly }: PanelProps) {
@@ -83,7 +83,6 @@ export default function Panel({ project, licenseCatalog, organizations, superadm
                     current={{
                         type: project.type,
                         languages: project.languages,
-                        category: project.category,
                     }}
                 />
                 <OrganizationDialog

@@ -87,4 +87,4 @@ and reopen the PR to get a fresh one.
 2. **A duplicate `view-transition-name` aborts the whole transition** — silently,
    with no console error. See [docs/motion.md](docs/motion.md).
 
-@AGENTS.md
+Author shared database migrations and manual repairs in [corpora-db](https://github.com/exegia/corpora-db). Web consumes the schema through Supabase.

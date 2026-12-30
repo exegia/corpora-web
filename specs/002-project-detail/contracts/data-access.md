@@ -7,23 +7,20 @@ Route modules import ONLY from these modules — never `supabase-js` directly (C
 
 ```ts
 export type ProjectStatus = "draft" | "started" | "progress" | "completed" | "failed"
-export type BookType =
-  | "bible" | "commentary" | "lexicon" | "biography" | "review"
-  | "manuscript" | "tanakh" | "quran" | "apocrypha" | "regular"
+// Core's DocumentType (updated 2026-12-15, corpora-core #209)
+export type DocumentType = "book" | "scripture" | "document" | "letter"
 export type LanguageType =
   | "hebrew" | "greek" | "syriac" | "arabic" | "aramaic" | "protoCuneiform"
   | "akkadian" | "ugaritic" | "pali" | "latin" | "dutch" | "french" | "italian" | "english"
 export type CategoryType = "biblical" | "religious" | "literary" | "historical" | "paratext"
 export type LicenseStatus = "active" | "retired" | "superseded"
 
-export const SCRIPTURAL_TYPES = ["bible", "tanakh", "quran", "apocrypha"] as const
-export const CATEGORIZED_TYPES = ["biography", "commentary", "review"] as const
+export const SCRIPTURAL_TYPES = ["scripture"] as const
 
 /** Discriminated classification value — makes illegal combinations untypeable. */
 export type Classification =
-  | { type: "bible" | "tanakh" | "quran" | "apocrypha"; language: LanguageType }
-  | { type: "biography" | "commentary" | "review"; category: CategoryType }
-  | { type: "lexicon" | "manuscript" | "regular" }
+  | { type: "scripture"; languages: LanguageType[] }
+  | { type: "book" | "document" | "letter" }
   | null // unclassified
 ```
 
@@ -33,7 +30,7 @@ export type Classification =
 export interface ProjectSummary {
   // 001 fields unchanged, plus:
   status: ProjectStatus
-  type: BookType | null
+  type: DocumentType | null
 }
 
 export interface ProjectDetail extends ProjectSummary {

@@ -6,7 +6,7 @@
     },
     "corpora": {
       "type": "http",
-      "url": "https://api.exegia.co/mcp/"
+      "url": "https://api.exegia.co/v1/mcp/"
     }
   }
 }

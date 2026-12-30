@@ -1,8 +1,8 @@
 
-import type { TypeLabelProps } from "@/components/project/detail/types"
-import { TYPE_ICONS } from "@/lib/corpus"
+import type { TypeLabelProps } from "@/components/project/detail/types";
+import { TYPE_ICONS } from "@/lib/corpus";
 
-/** A book type with its icon, or the unclassified placeholder. */
+/** A document type with its icon, or the unclassified placeholder. */
 export default function TypeLabel({ type }: TypeLabelProps) {
     if (!type) return <span className="text-muted-foreground">Unclassified</span>
     const Icon = TYPE_ICONS[type]

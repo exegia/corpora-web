@@ -1,15 +1,18 @@
 import { Auth } from "@/components/auth"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
     AuthError,
     decideConsent,
     getConsentRequest,
     requireSession,
     type ConsentDecision,
+    type ConsentLookup,
     type ConsentRequest,
 } from "@/lib/auth"
+import { useLoadingSound, useReadySound } from "@/lib/sounds"
 import { AuthCard, Button } from "@exegia/corpora-ui"
-import { useState } from "react"
-import { redirect } from "react-router"
+import { Suspense, useEffect, useRef, useState } from "react"
+import { Await } from "react-router"
 import type { Route } from "./+types/oauth.consent"
 
 /**
@@ -23,26 +26,45 @@ import type { Route } from "./+types/oauth.consent"
  * `authorization_id`) back as `redirectTo`.
  */
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-    await requireSession(request)
+    const user = await requireSession(request)
 
     const authorizationId = new URL(request.url).searchParams.get("authorization_id")
-    if (!authorizationId) {
-        return { request: null, error: "This link is missing its authorization request." }
-    }
+    return { lookup: loadConsent(authorizationId, user.id) }
+}
 
+type ConsentResult = ConsentLookup | { kind: "error"; message: string }
+
+async function loadConsent(id: string | null, userId: string): Promise<ConsentResult> {
+    if (!id) return { kind: "error", message: "This link is missing its authorization request." }
     try {
-        const lookup = await getConsentRequest(authorizationId)
-        // Already approved for these scopes: nothing to ask, hand straight back.
-        if (lookup.kind === "redirect") throw redirect(lookup.url)
-        return { request: lookup.request, error: null }
+        return await getConsentRequest(id, userId)
     } catch (cause) {
-        if (cause instanceof Response) throw cause
         return {
-            request: null,
-            error:
+            kind: "error",
+            message:
                 cause instanceof AuthError ? cause.message : "Something went wrong loading this authorization request.",
         }
     }
+}
+
+function ConsentSkeleton() {
+    useLoadingSound()
+    return (
+        <div
+            role="status"
+            aria-busy="true"
+            aria-label="Loading authorization request"
+            className="flex w-full max-w-sm flex-col gap-4">
+            <Skeleton className="mx-auto size-10 rounded-lg" />
+            <Skeleton className="h-7 w-3/4" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <div className="flex gap-2">
+                <Skeleton className="h-10 flex-1" />
+                <Skeleton className="h-10 flex-1" />
+            </div>
+        </div>
+    )
 }
 
 const SCOPE_LABELS: Record<string, string> = {
@@ -54,20 +76,39 @@ const SCOPE_LABELS: Record<string, string> = {
 }
 
 export default function OAuthConsent({ loaderData }: Route.ComponentProps) {
-    if (!loaderData.request) {
+    return (
+        <Suspense fallback={<ConsentSkeleton />}>
+            <Await resolve={loaderData.lookup}>
+                {(result: ConsentResult) => <ConsentResultView result={result} />}
+            </Await>
+        </Suspense>
+    )
+}
+
+function ConsentResultView({ result }: { result: ConsentResult }) {
+    useReadySound()
+    const redirected = useRef<string | null>(null)
+    useEffect(() => {
+        if (result.kind === "redirect" && redirected.current !== result.url) {
+            redirected.current = result.url
+            window.location.assign(result.url)
+        }
+    }, [result])
+    if (result.kind === "redirect") return <p role="status">Returning to the app…</p>
+    if (result.kind === "error") {
         return (
             <AuthCard
                 logo={<Auth.Logo />}
                 accent={Auth.ACCENT}
                 title="We couldn't open this request"
-                description={loaderData.error}>
+                description={result.message}>
                 <p className="text-sm text-muted-foreground">
                     Start the connection again from the app that sent you here.
                 </p>
             </AuthCard>
         )
     }
-    return <ConsentForm request={loaderData.request} />
+    return <ConsentForm key={result.request.authorizationId} request={result.request} />
 }
 
 function ConsentForm({ request }: { request: ConsentRequest }) {
@@ -78,14 +119,15 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
         setPending(decision)
         setError(null)
         try {
-            // The client's callback is another origin (or a localhost port, or a
-            // custom scheme), so this is a document navigation, not a route change.
-            window.location.assign(await decideConsent(request.authorizationId, decision))
+            // The client's callback is another origin or a local development
+            // server, so this is a document navigation, not a route change.
+            window.location.assign(await decideConsent(request, decision))
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : "Something went wrong.")
             setPending(null)
         }
     }
+  }
 
     return (
         <AuthCard
@@ -94,15 +136,15 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             title={`Connect ${request.client.name}?`}
             description={
                 <>
-                    It will act as <strong className="font-medium">{request.userEmail}</strong> and can do anything that
-                    account can.
+                    It can act as <strong className="font-medium">{request.userEmail}</strong>. Your account permissions
+                    may give it access to data beyond the profile details listed here.
                 </>
             }>
             <div className="flex flex-col gap-4 select-text">
                 {request.scopes.length > 0 && (
                     <ul className="list-disc space-y-1 pl-5 text-sm">
                         {request.scopes.map(scope => (
-                            <li key={scope}>{SCOPE_LABELS[scope] ?? scope}</li>
+                            <li key={scope}>{Object.hasOwn(SCOPE_LABELS, scope) ? SCOPE_LABELS[scope] : scope}</li>
                         ))}
                     </ul>
                 )}

@@ -5,12 +5,12 @@ Release branches are temporary and versioned.
 
 ```
 <type>/<slug> ──PR──> dev ──(daily/manual)──> next ──cut──> release/vX.Y.Z ──draft PR──> main
-                 (deleted on merge)         (preview)                       (deleted on release)
+                 (deleted on merge)                                (deleted on release)
 ```
 
 Same model as [corpora-ui](https://github.com/exegia/corpora-ui) used to share,
 except this repo is private and ships as a **deployment**, not a package.
-Where corpora-ui publishes to npm, `main` here deploys to Vercel production.
+Where corpora-ui publishes to npm, `main` here deploys to GitHub Pages.
 
 ## Feature branches
 
@@ -31,8 +31,7 @@ forward. Nothing is versioned yet.
 
 `next` is staging. A scheduled workflow (22:00 UTC daily) and a manual
 **Promote to next** action open a PR from `dev` into `next` when `dev` is
-ahead. That PR auto-merges once `guard` and `check` pass. Every push to `next`
-refreshes one rolling Vercel preview.
+ahead. That PR auto-merges once `guard` and `check` pass.
 
 ## Versioning
 
@@ -59,6 +58,16 @@ A push to `next` cuts (or refreshes) the branch from `next` plus a
 draft PR into `main` is already open, later promotions fast-forward that same
 branch and **keep its version**.
 
+Automation never `git push`es a commit it made. `make cut-release` and
+`make sync-lanes` build their merge and version commits locally, then
+`scripts/api-push.sh` recreates them through the GitHub git-data API as the
+automation App and moves the branch ref. GitHub signs those commits, so they
+show as **Verified**. The script
+checks that every rebuilt tree hashes to the local one before the ref moves,
+fast-forwards release branches only, and needs `jq` and an App token in
+`GH_TOKEN`. It changes no workflow file, so the App's **Workflows** permission
+matters only when the commits it recreates touch `.github/workflows/`.
+
 Last-minute fixes can still PR `<type>/<slug>` directly into that in-flight
 `release/v*` (same guard/check/review as `dev`). A push refreshes the draft
 into `main`.
@@ -70,8 +79,7 @@ release deploy would have failed after the merge, on protected `main`.
 
 ## `main`
 
-No direct pushes; PRs only from `release/vX.Y.Z`. Merging one deploys to Vercel
-production, creates the `vX.Y.Z` tag and GitHub Release, deletes the release
+No direct pushes; PRs only from `release/vX.Y.Z`. Merging one deploys to GitHub Pages, creates the `vX.Y.Z` tag and GitHub Release, deletes the release
 branch, then opens PRs that merge `main` back into `next` and `dev` and deletes
 leftover remote feature / `release/v*` heads.
 
@@ -83,9 +91,10 @@ It does **not** cut the next release branch. That waits for the next promote.
 |------------------|---------------------------------|-----------------------------------------------------|
 | `pr.yml`         | PR opened / ready / pushed      | `guard`, `check`, `package` (into main), `review` (into `dev`) |
 | `promote.yml`    | 22:00 UTC daily / manual        | bootstrap lanes, open `dev` → `next` PR, auto-merge |
-| `next.yml`       | push to `next`                  | rolling Vercel preview, cut/refresh `release/v*`    |
+| `next.yml`       | push to `next`                  | cut/refresh `release/v*`    |
 | `pr-merged.yml`  | push to `release/v*`            | upsert the draft release PR into `main`             |
 | `release.yml`    | PR merged into `main`           | deploy, tag, sync lanes, cleanup                    |
+| `release-post.yml` | **Release** finished / manual | leave a draft post about the release for review; never publishes it |
 
 Every step is a `make` target, so anything CI does can be reproduced locally.
 
@@ -93,6 +102,17 @@ The production deploy lives inside `release.yml` rather than hanging off the
 GitHub Release. `make tag-release` creates that Release with `GITHUB_TOKEN`,
 and events raised by `GITHUB_TOKEN` do not start new workflow runs — a
 `release: [published]` trigger would sit there and never fire.
+
+For the same reason `release-post.yml` follows the **Release** workflow instead of
+the release. It runs once that workflow ends, also when only its cleanup failed,
+and a failure of its own never affects a release. It writes from the release
+notes and the descriptions of the pull requests they list, adds a title card, since the app opens on a sign-in page, and
+leaves a draft at `admin.emmanuel.live/releases`. Only `feat`, `fix` and `perf`
+changes count: a release without one gets no post. It uses no secret, since GitHub
+signs the run's identity. Settings are in `.github/release-post/config.json`;
+`draft.mjs` comes from the `release-post` skill in
+[live](https://github.com/emmanuel-defreitas/live), so change it there. A manual
+run shows the draft in its summary and sends it only with `send` on.
 
 Scheduled workflows are read from the **default branch**. `promote.yml` will
 not fire on a cron until this file has shipped to `main`.
@@ -136,17 +156,16 @@ PRs use `gh pr merge --auto`.
 
 | Name                                               | Where            | Used by                    |
 |----------------------------------------------------|------------------|----------------------------|
-| `VERCEL_TOKEN`                                     | `production` env | `release.yml` deploy       |
-| `VERCEL_TOKEN`                                     | `preview` env    | `next.yml` preview         |
 | `AUTOMATION_APP_ID` / `AUTOMATION_APP_PRIVATE_KEY` | repository       | opening PRs and branches   |
 | `CLAUDE_CODE_OAUTH_TOKEN`                          | repository       | the AI review (optional)   |
 
-`VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are repository **variables**, not
-secrets.
+The Pages workflow uses repository Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. It publishes compiled files to the root of `gh-pages` with `git push` and an automation App token, not a deploy action: the repository allows only GitHub-owned, verified and listed actions, and an unlisted one fails the run at startup.
 
-Without `CLAUDE_CODE_OAUTH_TOKEN` the review job skips with a note in the job
-summary rather than failing; the same is true of the preview deploy without
-`VERCEL_TOKEN`. The automation App is **not** optional — `promote.yml`,
-`next.yml`, `pr-merged.yml` and the `wrapup` job all fail at their first step
-without it. A PR opened with `GITHUB_TOKEN` cannot trigger further workflows,
+The review job skips when `CLAUDE_CODE_OAUTH_TOKEN` is unavailable. The promotion, release and Pages workflows use the automation App. A PR opened with `GITHUB_TOKEN` cannot trigger further workflows,
 so the release PR's own checks would never start.
+
+The release workflows and their setup action pin external actions to full commit SHAs,
+as required by the repository Actions policy. Preserve the version comments
+when updating those pins.
+
+Author shared database migrations and manual repairs in [corpora-db](https://github.com/exegia/corpora-db). Web consumes the schema through Supabase.

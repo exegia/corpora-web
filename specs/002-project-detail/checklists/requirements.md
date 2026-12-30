@@ -31,6 +31,6 @@
 
 ## Notes
 
-- All enumerations (status, book type, language, category, license state) are taken verbatim from the shared domain vocabulary in `corpora-tauri/packages` (corpus-core models/enums and typings enums), so the spec stays consistent with the sibling desktop app without prescribing implementation.
+- All enumerations (status, book type, language, category, license state) are taken verbatim from the shared domain vocabulary (corpus-core models/enums and typings enums), so the spec stays consistent with the sibling desktop app without prescribing implementation.
 - Clarification session 2026-07-19 resolved five points: license catalog is SQL-seeded (read-only here), projects can hold multiple licenses, one organization per project, creators are mandatory (no anonymous creation), and creator identity comes from a pre-seeded dummy user directory selected at creation (backfill existing projects to a default user) until `corpora-auth` ships.
 - Ready for speckit-plan.

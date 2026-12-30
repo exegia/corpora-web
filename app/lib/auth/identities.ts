@@ -1,17 +1,17 @@
 import {
-  getIdentities as webGetIdentities,
-  isAuthError as isBindingAuthError,
-  linkIdentity as webLinkIdentity,
-  unlinkIdentity as webUnlinkIdentity,
-} from "@exegia/plugin-supabase-auth/web"
-import { resolveMessage } from "@exegia/use-auth"
+    isAuthError as isBindingAuthError,
+    getIdentities as webGetIdentities,
+    linkIdentity as webLinkIdentity,
+    unlinkIdentity as webUnlinkIdentity,
+} from "@exegia/corpora-auth/web";
+import { resolveMessage } from "@exegia/use-auth";
 import {
-  callbackUrl,
-  consumeOAuthNext,
-  ensureAuthBindings,
-  stashOAuthNext,
-} from "./oauth"
-import { AuthError, type AuthProvider, type Identity } from "./types"
+    callbackUrl,
+    consumeOAuthNext,
+    ensureAuthBindings,
+    stashOAuthNext,
+} from "./oauth";
+import { AuthError, type AuthProvider, type Identity } from "./types";
 
 /** Where a link round-trip drops the user back: the page that offers it. */
 const LINK_RETURN_PATH = "/profile"
@@ -91,7 +91,7 @@ export async function unlinkProvider(identityId: string): Promise<Identity[]> {
  *
  *   - a `delete_current_user()` Postgres function, SECURITY DEFINER, deleting
  *     from auth.users where id = auth.uid(), called through `.rpc()`; or
- *   - an Edge Function in ../corpora-supabase holding the service key.
+ *   - an Edge Function in ../corpora-db holding the service key.
  *
  * Until one exists this throws, and the confirm dialog renders the message
  * inline. It is deliberately a real failure rather than a silent no-op: a

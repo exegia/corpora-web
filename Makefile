@@ -2,8 +2,7 @@
 # Usage: make <target>   (run from the repo root)
 #
 # CI calls these targets directly; every workflow step is a one-line `make`.
-# Ported from corpora-ui, with npm publishing replaced by a Vercel deploy —
-# this app is private and ships as a deployment, not a package.
+# The SPA ships from build/client to GitHub Pages.
 
 BUN := bun
 
@@ -29,7 +28,7 @@ GH_REPO ?= $(shell git config --get remote.origin.url 2>/dev/null | sed -E 's,.*
 # Branch and commit-title types accepted by `pr-guard`.
 TYPES := feat|fix|chore|docs|ci|refactor|test|perf|build|style|revert
 
-# What `vercel build` writes, and what the `package` job uploads.
+# React Router build output.
 BUILD_DIR := build
 
 pkg_version = node -p "require('./package.json').version"
@@ -38,7 +37,7 @@ pkg_version = node -p "require('./package.json').version"
 
 .PHONY: help install serve build preview test typecheck lint check ci pack \
         clean distclean pkg-version next-version version-set release-notes \
-        pr-guard release-pr release-branch delete-branch deploy deploy-preview \
+        pr-guard release-pr release-branch delete-branch pages \
         tag-release rulesets-apply rulesets-diff \
         churn-info churn-bump bootstrap-lanes promote-pr cut-release \
         sync-lanes cleanup-cycle cleanup-local
@@ -48,7 +47,9 @@ help: ## List available targets
 
 # --- development ------------------------------------------------------------ #
 
-install: ## Install dependencies
+install: ## Prepare the pinned auth submodule before resolving app dependencies
+	git submodule update --init -- vendor/corpora-auth
+	$(MAKE) -C vendor/corpora-auth submodule
 	$(BUN) install $(INSTALL_FLAGS)
 
 dev: ## Start the React Router dev server
@@ -96,7 +97,12 @@ next-version: ## Print the version after the newest vX.Y.Z tag (BUMP=major|minor
 version-set: ## Write VERSION into package.json (env: VERSION)
 	@set -eu; : "$${VERSION:?VERSION is required}"; \
 	npm pkg set version="$$VERSION"; \
-	echo "package.json is now $$VERSION"
+	echo "package.json is now $$VERSION"; \
+	if [ -f CITATION.cff ]; then \
+	  awk -v ver="$$VERSION" -v d="$$(date -u +%Y-%m-%d)" '/^version:/{print "version: " ver; vd=1; next} /^date-released:/{print "date-released: " d; dd=1; next} {print} END{if(!vd)print "version: " ver; if(!dd)print "date-released: " d}' CITATION.cff > CITATION.cff.tmp; \
+	  mv CITATION.cff.tmp CITATION.cff; \
+	  echo "  CITATION.cff is now $$VERSION"; \
+	fi
 
 release-notes: ## Print a markdown changelog for RANGE (default origin/main..HEAD)
 	@git log --no-merges --reverse --pretty='- %s' $(RANGE) | grep . \
@@ -164,25 +170,10 @@ delete-branch: ## Delete a remote branch, tolerating one already gone (env: BRAN
 pack: install build ## Build the deployable output (the artifact CI uploads)
 	@echo "built $(BUILD_DIR)/client"
 
-# Vercel's own build, not `bun run build` — `vercel build` reads vercel.json and
-# produces .vercel/output, which is what `--prebuilt` deploys. Running the build
-# here rather than on Vercel is what keeps the deployed tree identical to the
-# one CI just tested.
-deploy: ## Build and deploy to Vercel production (env: VERCEL_TOKEN)
-	@set -eu; : "$${VERCEL_TOKEN:?VERCEL_TOKEN is required}"; \
-	bunx vercel pull --yes --environment=production --token="$$VERCEL_TOKEN"; \
-	bunx vercel build --prod --token="$$VERCEL_TOKEN"; \
-	url="$$(bunx vercel deploy --prebuilt --prod --token="$$VERCEL_TOKEN")"; \
-	echo "production deployed: $$url"; \
-	[ -n "$${GITHUB_STEP_SUMMARY-}" ] && echo "Production deployed: $$url" >> "$$GITHUB_STEP_SUMMARY" || true
-
-deploy-preview: ## Build and deploy a Vercel preview (env: VERCEL_TOKEN)
-	@set -eu; : "$${VERCEL_TOKEN:?VERCEL_TOKEN is required}"; \
-	bunx vercel pull --yes --environment=preview --token="$$VERCEL_TOKEN"; \
-	bunx vercel build --token="$$VERCEL_TOKEN"; \
-	url="$$(bunx vercel deploy --prebuilt --token="$$VERCEL_TOKEN")"; \
-	echo "preview deployed: $$url"; \
-	[ -n "$${GITHUB_STEP_SUMMARY-}" ] && echo "Preview deployed: $$url" >> "$$GITHUB_STEP_SUMMARY" || true
+pages: ## Build the GitHub Pages SPA with public production configuration
+	@test -n "$$VITE_SUPABASE_URL" && test -n "$$VITE_SUPABASE_PUBLISHABLE_KEY"
+	./node_modules/.bin/react-router build
+	cp $(BUILD_DIR)/client/__spa-fallback.html $(BUILD_DIR)/client/404.html
 
 tag-release: ## Tag HEAD as v<package version> and publish the GitHub Release
 	@set -eu; \
@@ -274,6 +265,9 @@ promote-pr: ## Open or refresh the PR from dev into next (env: VERSION, BUMP, CH
 	rm -f "$$body"; \
 	gh pr merge "$$num" --auto --merge
 
+# The release and sync commits are made locally, then recreated through the GitHub
+# API by scripts/api-push.sh: a plain `git push` from CI lands them unsigned
+# ("Unverified").
 cut-release: ## Cut or refresh release/v<VERSION> from origin/next (env: VERSION)
 	@set -eu; \
 	git fetch --quiet --force origin \
@@ -310,12 +304,13 @@ cut-release: ## Cut or refresh release/v<VERSION> from origin/next (env: VERSION
 	fi; \
 	$(MAKE) -s --no-print-directory version-set VERSION="$$version"; \
 	git add package.json; \
+	if [ -f CITATION.cff ]; then git add CITATION.cff; fi; \
 	if git diff --cached --quiet; then \
 	  echo "package.json already $$version"; \
 	else \
 	  git commit --quiet -m "chore(release): open v$$version"; \
 	fi; \
-	git push --quiet -u origin "$$branch"; \
+	GH_REPO="$(GH_REPO)" scripts/api-push.sh "$$branch" HEAD; \
 	echo "updated $$branch"
 
 release-branch: ## Cut release/v<next> from origin/next (env: VERSION, BUMP)
@@ -337,7 +332,7 @@ sync-lanes: ## Merge origin/main into next and dev via PRs
 	    continue; \
 	  fi; \
 	  git merge --quiet --no-edit origin/main; \
-	  git push --force-with-lease --quiet -u origin "$$head"; \
+	  FORCE=1 GH_REPO="$(GH_REPO)" scripts/api-push.sh "$$head" HEAD; \
 	  body="$$(mktemp)"; \
 	  printf 'Sync **main** into `%s` after the production release.\n' "$$lane" > "$$body"; \
 	  num="$$(gh pr list --base "$$lane" --head "$$head" --state open --json number --jq '.[0].number // empty')"; \

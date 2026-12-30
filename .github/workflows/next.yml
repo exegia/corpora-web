@@ -1,4 +1,4 @@
-# `next` moved: rolling Vercel preview, then cut/refresh `release/vX.Y.Z`.
+# `next` moved: cut/refresh `release/vX.Y.Z`.
 #
 # `pr.yml` already ran the full suite on the promote PR, so this only deploys
 # and versions. Pushing the release branch is what starts pr-merged.yml, which
@@ -24,47 +24,17 @@ env:
   INSTALL_FLAGS: --frozen-lockfile
 
 jobs:
-  preview:
-    name: preview
-    runs-on: ubuntu-latest
-    environment: preview
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: ./.github/actions/setup
-
-      # A missing token means previews were never configured — that is a
-      # skipped step with a note, not a red branch.
-      - name: Note that preview deploys are unconfigured
-        if: ${{ env.VERCEL_TOKEN == '' }}
-        run: |
-          {
-            echo "### Preview skipped"
-            echo
-            echo "\`VERCEL_TOKEN\` is not set on the \`preview\` environment."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - if: ${{ env.VERCEL_TOKEN != '' }}
-        run: make install
-
-      - name: Deploy preview to Vercel
-        if: ${{ env.VERCEL_TOKEN != '' }}
-        run: make deploy-preview
-
   cut-release:
     name: cut-release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/create-github-app-token@v3
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
         id: app-token
         with:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           fetch-tags: true

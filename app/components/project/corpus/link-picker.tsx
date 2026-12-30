@@ -1,4 +1,5 @@
-import { useState } from "react"
+import LinkRow from "@/components/project/corpus/link-row"
+import type { LinkPickerProps } from "@/components/project/corpus/types"
 import { Button } from "@/components/ui/button"
 import {
     Dialog,
@@ -9,8 +10,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import LinkRow from "@/components/project/corpus/link-row"
-import type { LinkPickerProps } from "@/components/project/corpus/types"
+import { useState } from "react"
 
 /** Pick an existing library corpus to reference from this project. */
 export default function LinkPicker({ options, disabled }: LinkPickerProps) {
@@ -32,7 +32,7 @@ export default function LinkPicker({ options, disabled }: LinkPickerProps) {
                 <DialogPanel>
                     {options.length === 0 ? (
                         <p className="py-4 text-sm text-muted-foreground">
-                            Your library has no corpora yet. Add corpora in the Library area, then reference them here.
+                            No accessible corpora are available to link yet.
                         </p>
                     ) : (
                         <ul className="divide-y">

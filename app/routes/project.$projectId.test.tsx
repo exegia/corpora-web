@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRoutesStub } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { getCurrentUser } from "@/lib/auth"
 import Corpus from "@/lib/corpus"
 import Licences from "@/lib/licenses"
 import Organization from "@/lib/organization"
@@ -24,6 +25,7 @@ vi.mock("@/lib/projects", async (importOriginal) => {
         ...original.default.Queries,
         getProject: vi.fn(),
         listCorpusOptions: vi.fn(),
+        listLinkedCorpora: vi.fn(),
       },
       Mutations: {
         ...original.default.Mutations,
@@ -76,9 +78,11 @@ vi.mock("@/lib/user", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/user")>()
   return {
     ...original,
-    default: { ...original.default, getSuperadmin: vi.fn() },
+    default: { ...original.default, isCurrentSuperadmin: vi.fn() },
   }
 })
+
+vi.mock("@/lib/auth", () => ({ getCurrentUser: vi.fn() }))
 
 vi.mock("@/lib/corpus", async (importOriginal) => {
   // Spread the original so constant exports (TYPE_ICONS) stay real.
@@ -99,6 +103,7 @@ vi.mock("@/lib/corpus", async (importOriginal) => {
 
 const detail: ProjectDetail = {
   id: "p1",
+  ownerId: "u1",
   name: "Peshitta Study",
   description: "Aramaic OT sources",
   status: "draft",
@@ -112,21 +117,7 @@ const detail: ProjectDetail = {
   commits: [],
   createdAt: "2026-07-01T00:00:00Z",
   updatedAt: "2026-07-02T00:00:00Z",
-  corpora: [
-    {
-      corpusId: "c1",
-      linkedAt: "2026-07-03T00:00:00Z",
-      corpus: {
-        uid: "u1",
-        name: "Peshitta OT",
-        language: "Aramaic",
-        type: "bible",
-        category: "religious",
-        version: "1.2.0",
-        available: true,
-      },
-    },
-  ],
+  corpora: [{ corpusId: "c1", name: "Peshitta OT", language: "Aramaic" }],
 }
 
 const catalogLicense = {
@@ -156,7 +147,7 @@ const attachedLicence = {
 const readyDetail: ProjectDetail = {
   ...detail,
   licenses: [attachedLicence],
-  type: "bible",
+  type: "scripture",
   languages: ["hebrew"],
   corpus: {
     id: "d1",
@@ -187,12 +178,9 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(Project.Queries.getProject).mockResolvedValue(detail)
   vi.mocked(Project.Mutations.assertEditable).mockResolvedValue()
-  vi.mocked(User.getSuperadmin).mockResolvedValue({
-    id: "u9",
-    name: "Emmanuel",
-    username: "manny",
-    email: "manny.defreitas7@gmail.com",
-  })
+  vi.mocked(User.isCurrentSuperadmin).mockResolvedValue(true)
+  vi.mocked(getCurrentUser).mockResolvedValue({ id: "u1", email: "user@example.org", name: null, avatarUrl: null, emailConfirmed: true })
+  vi.mocked(Project.Queries.listLinkedCorpora).mockResolvedValue(detail.corpora)
   vi.mocked(Licences.Catalog.listLicences).mockResolvedValue([catalogLicense, softwareLicense])
   const noMetadata = {
     corpusType: null,
@@ -239,22 +227,51 @@ beforeEach(() => {
       id: "c1",
       name: "Peshitta OT",
       language: "Aramaic",
-      type: "bible",
-      available: true,
       alreadyLinked: true,
     },
     {
       id: "c3",
       name: "Syriac Lexicon",
       language: "Syriac",
-      type: "lexicon",
-      available: true,
       alreadyLinked: false,
     },
   ])
 })
 
 describe("/project/:projectId workspace", () => {
+    it("keeps project panels available when the managed API is unavailable", async () => {
+        vi.mocked(Project.Queries.listLinkedCorpora).mockRejectedValue(new Error("offline"))
+        renderRoute()
+        expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the project's accessible corpora.")
+        expect(screen.getByRole("heading", { level: 1, name: "Peshitta Study" })).toBeInTheDocument()
+        expect(screen.getByText("No corpus attached")).toBeInTheDocument()
+        expect(Project.Queries.listCorpusOptions).toHaveBeenCalledWith("p1")
+    })
+
+    it("lets a member see authorized links without management controls", async () => {
+        vi.mocked(User.isCurrentSuperadmin).mockResolvedValue(false)
+        vi.mocked(getCurrentUser).mockResolvedValue({
+            id: "member",
+            email: "member@example.org",
+            name: null,
+            avatarUrl: null,
+            emailConfirmed: true,
+        })
+        renderRoute()
+        expect(await screen.findByText("Peshitta OT")).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: "Add reference" })).toBeDisabled()
+        expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument()
+        expect(Project.Queries.listCorpusOptions).not.toHaveBeenCalled()
+    })
+
+    it("lets the ordinary project owner manage corpus links", async () => {
+        vi.mocked(User.isCurrentSuperadmin).mockResolvedValue(false)
+        renderRoute()
+        expect(await screen.findByText("Peshitta OT")).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: "Add reference" })).toBeEnabled()
+        expect(Project.Queries.listCorpusOptions).toHaveBeenCalledWith("p1")
+    })
+
   it("renders the project header, corpus section, and references", async () => {
     renderRoute()
     expect(
@@ -462,7 +479,7 @@ describe("read-only while in review (003)", () => {
     )
     const request = new Request("http://localhost/project/p1", {
       method: "POST",
-      body: new URLSearchParams({ intent: "classify", type: "regular" }),
+      body: new URLSearchParams({ intent: "classify", type: "letter" }),
     })
     const result = await clientAction({
       request,
@@ -478,7 +495,7 @@ describe("read-only while in review (003)", () => {
 })
 
 describe("details panel — classification (US2)", () => {
-  it("renders Unclassified and swaps the conditional field per type", async () => {
+  it("offers Core's four document types and asks for languages only for scripture", async () => {
     const user = userEvent.setup()
     renderRoute()
 
@@ -488,36 +505,34 @@ describe("details panel — classification (US2)", () => {
     )
 
     await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "bible" }))
-    expect(screen.getByLabelText("Source languages")).toBeInTheDocument()
-    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
-
-    await user.click(screen.getByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "commentary" }))
-    expect(screen.getByLabelText("Category")).toBeInTheDocument()
-    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
-
-    await user.click(screen.getByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "regular" }))
-    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
-    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
-  })
-
-  it("narrows the language options for quran to arabic and english", async () => {
-    const user = userEvent.setup()
-    renderRoute()
-
-    await user.click(await screen.findByRole("button", { name: "Add classification" }))
-    await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "quran" }))
-
-    await user.click(screen.getByLabelText("Source languages"))
     const options = await screen.findAllByRole("option")
     expect(options.map((option) => option.textContent)).toEqual([
-      "Arabic",
-      "English",
+      "Unclassified",
+      "book",
+      "scripture",
+      "document",
+      "letter",
     ])
+    await user.click(await screen.findByRole("option", { name: "scripture" }))
+    expect(screen.getByLabelText("Source languages")).toBeInTheDocument()
+
+    await user.click(screen.getByLabelText("Type"))
+    await user.click(await screen.findByRole("option", { name: "letter" }))
+    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
   })
+
+        await user.click(await screen.findByLabelText("Type"))
+        const options = await screen.findAllByRole("option")
+        expect(options.map(option => option.textContent)).toEqual([
+            "Unclassified",
+            "book",
+            "scripture",
+            "document",
+            "letter",
+        ])
+        await user.click(await screen.findByRole("option", { name: "scripture" }))
+        expect(screen.getByLabelText("Source languages")).toBeInTheDocument()
 
   it("blocks saving until the required conditional value is chosen", async () => {
     const user = userEvent.setup()
@@ -525,7 +540,7 @@ describe("details panel — classification (US2)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Add classification" }))
     await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "bible" }))
+    await user.click(await screen.findByRole("option", { name: "scripture" }))
     expect(
       screen.getByRole("button", { name: "Save classification" }),
     ).toBeDisabled()
@@ -543,7 +558,7 @@ describe("details panel — classification (US2)", () => {
     const user = userEvent.setup()
     vi.mocked(Project.Queries.getProject).mockResolvedValue({
       ...detail,
-      type: "bible",
+      type: "scripture",
       languages: ["hebrew"],
     })
     vi.mocked(Project.Mutations.classifyProject).mockResolvedValue()
@@ -554,17 +569,15 @@ describe("details panel — classification (US2)", () => {
       await screen.findByRole("button", { name: "Edit classification" }),
     )
     await user.click(await screen.findByLabelText("Type"))
-    await user.click(await screen.findByRole("option", { name: "review" }))
-    await user.click(screen.getByLabelText("Category"))
-    await user.click(await screen.findByRole("option", { name: "literary" }))
+    await user.click(await screen.findByRole("option", { name: "book" }))
+    expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
     await user.click(
       screen.getByRole("button", { name: "Save classification" }),
     )
 
     await waitFor(() =>
       expect(Project.Mutations.classifyProject).toHaveBeenCalledWith("p1", {
-        type: "review",
-        category: "literary",
+        type: "book",
       }),
     )
   })

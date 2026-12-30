@@ -1,5 +1,7 @@
 # Implementation Plan: Project Workspace
 
+Migration paths below record the original implementation. Shared SQL now lives in [corpora-db](https://github.com/exegia/corpora-db).
+
 **Branch**: `001-project-workspace` | **Date**: 2026-07-19 | **Spec**: [spec.md](./spec.md)
 **Input**: Feature specification from `/specs/001-project-workspace/spec.md`
 
