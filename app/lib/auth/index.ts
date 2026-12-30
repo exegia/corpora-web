@@ -1,20 +1,21 @@
-export * from "./types"
+export {
+    decideConsent,
+    getConsentRequest,
+    type ConsentDecision,
+    type ConsentLookup,
+    type ConsentRequest,
+} from "./consent"
 export * from "./constants"
+export { deleteAccount, linkProvider, listIdentities, unlinkProvider } from "./identities"
+export { completeAuthRedirect, signInWithProvider } from "./oauth"
 export {
-  getCurrentUser,
-  isAuthenticated,
-  safeRedirectTo,
-  requireSession,
-  requireAnon,
-} from "./session"
-export {
-  signInWithPassword,
-  signUpWithPassword,
-  signOut,
-  sendPasswordReset,
-  updatePassword,
-  verifySignupCode,
-  resendSignupConfirmation,
+    resendSignupConfirmation,
+    sendPasswordReset,
+    signInWithPassword,
+    signOut,
+    signUpWithPassword,
+    updatePassword,
+    verifySignupCode,
 } from "./password"
-export { signInWithProvider, completeAuthRedirect } from "./oauth"
-export { listIdentities, linkProvider, unlinkProvider, deleteAccount } from "./identities"
+export { getCurrentUser, isAuthenticated, requireAnon, requireSession, safeRedirectTo } from "./session"
+export * from "./types"
