@@ -104,9 +104,9 @@ and events raised by `GITHUB_TOKEN` do not start new workflow runs — a
 `release: [published]` trigger would sit there and never fire.
 
 For the same reason `release-post.yml` follows the **Release** workflow instead of
-the release. It runs after a release is public, so a failure there never affects
-one. It writes from the release notes and the descriptions of the pull requests
-they list, adds a title card, since the app opens on a sign-in page, and
+the release. It runs once that workflow ends, also when only its cleanup failed,
+and a failure of its own never affects a release. It writes from the release
+notes and the descriptions of the pull requests they list, adds a title card, since the app opens on a sign-in page, and
 leaves a draft at `admin.emmanuel.live/releases`. Only `feat`, `fix` and `perf`
 changes count: a release without one gets no post. It uses no secret, since GitHub
 signs the run's identity. Settings are in `.github/release-post/config.json`;
