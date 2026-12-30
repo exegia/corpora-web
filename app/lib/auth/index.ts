@@ -18,3 +18,10 @@ export {
 } from "./password"
 export { signInWithProvider, completeAuthRedirect } from "./oauth"
 export { listIdentities, linkProvider, unlinkProvider, deleteAccount } from "./identities"
+export {
+  getConsentRequest,
+  decideConsent,
+  type ConsentRequest,
+  type ConsentLookup,
+  type ConsentDecision,
+} from "./consent"
