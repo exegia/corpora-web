@@ -1,0 +1,1 @@
+import{n as e}from"./corpus._documentId-x-eerKyn.js";export{e as clientAction};

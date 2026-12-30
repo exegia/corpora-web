@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B74pBk57.js";import{h as t}from"./dist-lib-Bd_Pnyf5.js";var n=e();function r({sound:e=!0,...r}){return(0,n.jsx)(t,{sound:e,...r})}export{r as t};

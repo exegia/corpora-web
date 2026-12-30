@@ -1,0 +1,1 @@
+import{Or as e,kr as t}from"./dist-lib-Bd_Pnyf5.js";function n(...n){return e(t(n))}function r(e){let t=(e.name?.trim()||e.username).split(/\s+/).filter(Boolean);return t.length===0?`?`:t.length===1?(t[0]?.slice(0,2)??``).toUpperCase():((t[0]?.[0]??``)+(t.at(-1)?.[0]??``)).toUpperCase()}export{r as n,n as t};
