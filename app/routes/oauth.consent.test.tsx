@@ -15,7 +15,6 @@ const { authApi } = vi.hoisted(() => ({
             denyAuthorization: vi.fn(),
         },
     },
-  },
 }))
 
 vi.mock("@/lib/supabase", () => ({ getSupabase: () => ({ auth: authApi }) }))
@@ -63,12 +62,6 @@ describe("/oauth/consent", () => {
         expect(await screen.findByText("login screen")).toBeInTheDocument()
         expect(authApi.oauth.getAuthorizationDetails).not.toHaveBeenCalled()
     })
-    authApi.oauth.getAuthorizationDetails.mockReturnValueOnce(pending)
-    renderAt("/oauth/consent?authorization_id=auth-1")
-    expect(await screen.findByRole("status", { name: "Loading authorization request" })).toBeInTheDocument()
-    finish()
-    expect(await screen.findByRole("button", { name: "Approve" })).toBeInTheDocument()
-  })
 
     it("shows the consent skeleton while the details load", async () => {
         let finish!: () => void
@@ -91,7 +84,6 @@ describe("/oauth/consent", () => {
         expect(screen.getByText("http://localhost:6274/oauth/callback")).toBeInTheDocument()
         expect(authApi.oauth.getAuthorizationDetails).toHaveBeenCalledWith("auth-1")
     })
-    renderAt("/oauth/consent?authorization_id=auth-1")
 
     it("approves and hands the browser back to the client", async () => {
         authApi.oauth.approveAuthorization.mockResolvedValue({
@@ -100,14 +92,7 @@ describe("/oauth/consent", () => {
         })
         renderAt("/oauth/consent?authorization_id=auth-1")
 
-    await waitFor(() =>
-      expect(assign).toHaveBeenCalledWith("http://localhost:6274/oauth/callback?code=abc"),
-    )
-    expect(authApi.oauth.approveAuthorization).toHaveBeenCalledWith("auth-1", {
-      skipBrowserRedirect: true,
-    })
-    expect(authApi.oauth.denyAuthorization).not.toHaveBeenCalled()
-  })
+        await userEvent.click(await screen.findByRole("button", { name: "Approve" }))
 
         await waitFor(() => expect(assign).toHaveBeenCalledWith("http://localhost:6274/oauth/callback?code=abc"))
         expect(authApi.oauth.approveAuthorization).toHaveBeenCalledWith("auth-1", {
@@ -115,7 +100,6 @@ describe("/oauth/consent", () => {
         })
         expect(authApi.oauth.denyAuthorization).not.toHaveBeenCalled()
     })
-    renderAt("/oauth/consent?authorization_id=auth-1")
 
     it("denies without approving", async () => {
         authApi.oauth.denyAuthorization.mockResolvedValue({
@@ -130,7 +114,6 @@ describe("/oauth/consent", () => {
         expect(assign.mock.calls[0][0]).toContain("error=access_denied")
         expect(authApi.oauth.approveAuthorization).not.toHaveBeenCalled()
     })
-    renderAt("/oauth/consent?authorization_id=auth-1")
 
     it("explains a request that cannot be loaded instead of offering Approve", async () => {
         authApi.oauth.getAuthorizationDetails.mockResolvedValue({

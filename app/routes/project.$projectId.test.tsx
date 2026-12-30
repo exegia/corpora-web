@@ -522,18 +522,6 @@ describe("details panel — classification (US2)", () => {
     expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
   })
 
-        await user.click(await screen.findByLabelText("Type"))
-        const options = await screen.findAllByRole("option")
-        expect(options.map(option => option.textContent)).toEqual([
-            "Unclassified",
-            "book",
-            "scripture",
-            "document",
-            "letter",
-        ])
-        await user.click(await screen.findByRole("option", { name: "scripture" }))
-        expect(screen.getByLabelText("Source languages")).toBeInTheDocument()
-
   it("blocks saving until the required conditional value is chosen", async () => {
     const user = userEvent.setup()
     renderRoute()
