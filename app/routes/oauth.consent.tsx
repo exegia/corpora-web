@@ -127,7 +127,6 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             setPending(null)
         }
     }
-  }
 
     return (
         <AuthCard
