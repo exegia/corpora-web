@@ -15,6 +15,10 @@ export default [
         route("verify", "routes/verify.tsx"),
         // Where OAuth providers and emailed links land.
         route("auth/callback", "routes/auth.callback.tsx"),
+        // Supabase Auth's OAuth 2.1 server sends users here to approve an MCP
+        // client / AI agent. Shares the auth chrome but guards itself with
+        // `requireSession`. The path is the project's Authorization Path.
+        route("oauth/consent", "routes/oauth.consent.tsx"),
     ]),
 
     route("logout", "routes/logout.tsx"),
