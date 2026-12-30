@@ -63,6 +63,18 @@ describe("/oauth/consent", () => {
     expect(authApi.oauth.getAuthorizationDetails).not.toHaveBeenCalled()
   })
 
+  it("shows the consent skeleton while the details load", async () => {
+    let finish!: () => void
+    const pending = new Promise((resolve) => {
+      finish = () => resolve({ data: DETAILS, error: null })
+    })
+    authApi.oauth.getAuthorizationDetails.mockReturnValueOnce(pending)
+    renderAt("/oauth/consent?authorization_id=auth-1")
+    expect(await screen.findByRole("status", { name: "Loading authorization request" })).toBeInTheDocument()
+    finish()
+    expect(await screen.findByRole("button", { name: "Approve" })).toBeInTheDocument()
+  })
+
   it("shows who is asking, as whom, for what, and where it returns", async () => {
     renderAt("/oauth/consent?authorization_id=auth-1")
 
@@ -146,10 +158,8 @@ describe("/oauth/consent", () => {
     authApi.oauth.getAuthorizationDetails.mockResolvedValue({
       data: { redirect_url: callback }, error: null,
     })
-    const request = new Request("https://example.com/oauth/consent?authorization_id=auth-1")
-    const response = await consentLoader({ request } as never).catch((e: unknown) => e)
-    expect(response).toBeInstanceOf(Response)
-    expect((response as Response).headers.get("Location")).toBe(callback)
+    renderAt("/oauth/consent?authorization_id=auth-1")
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(callback))
     expect(authApi.oauth.approveAuthorization).not.toHaveBeenCalled()
   })
 
