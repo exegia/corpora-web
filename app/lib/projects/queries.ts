@@ -1,14 +1,14 @@
-import { getSupabase } from "@/lib/supabase"
-import { PROJECT_COLUMNS, PROJECT_DETAIL_COLUMNS, UNKNOWN_CREATOR } from "./constants"
+import { getSupabase } from "@/lib/supabase";
+import { PROJECT_COLUMNS, PROJECT_DETAIL_COLUMNS, UNKNOWN_CREATOR } from "./constants";
 import type {
-    LicenseRow,
     DocumentRow,
+    LicenseRow,
     ProjectDetail,
     ProjectDetailRow,
     ProjectRow,
     ProjectSummary,
-} from "./types"
-import { fail, toCommit, toSummary } from "./utils"
+} from "./types";
+import { fail, toCommit, toSummary } from "./utils";
 
 // ---- Projects (US1) -------------------------------------------------------
 

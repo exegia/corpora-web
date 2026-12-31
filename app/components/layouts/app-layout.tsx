@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useRef } from "react"
-import { CorpusChat } from "@/components/corpus/chat"
-import { Outlet } from "react-router"
-import type { SessionUser } from "@/lib/auth"
-import { useUISounds } from "@/lib/sounds"
-import { Breadcrumb } from "../breadcrumb"
-import { Layout, useShellPanels, type TPanelMap } from "@exegia/corpora-ui"
-import { Blocks } from "@/components/blocks"
-import { Convert } from "@/components/corpus/convert"
-import { ConversionContext } from "@/components/corpus/convert/conversion-context"
-import { useConversion } from "@/components/corpus/convert/use-conversion"
-import { CONVERSION_PANEL_WIDTH } from "@/components/corpus/convert/utils"
-import { Sidebar } from "@/components/sidebar"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { ShellPanelsContext } from "./shell-panels"
+import { Blocks } from "@/components/blocks";
+import { CorpusChat } from "@/components/corpus/chat";
+import { Convert } from "@/components/corpus/convert";
+import { ConversionContext } from "@/components/corpus/convert/conversion-context";
+import { useConversion } from "@/components/corpus/convert/use-conversion";
+import { CONVERSION_PANEL_WIDTH } from "@/components/corpus/convert/utils";
+import { Sidebar } from "@/components/sidebar";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import type { SessionUser } from "@/lib/auth";
+import { useUISounds } from "@/lib/sounds";
+import { Layout, useShellPanels, type TPanelMap } from "@exegia/corpora-ui";
+import { useEffect, useMemo, useRef } from "react";
+import { Outlet } from "react-router";
+import { Breadcrumb } from "../breadcrumb";
+import { ShellPanelsContext } from "./shell-panels";
 
 export function AppLayout({ user }: { user?: SessionUser }) {
     useUISounds()

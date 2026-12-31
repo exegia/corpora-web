@@ -1,17 +1,17 @@
 import {
-  getIdentities as webGetIdentities,
-  isAuthError as isBindingAuthError,
-  linkIdentity as webLinkIdentity,
-  unlinkIdentity as webUnlinkIdentity,
-} from "@exegia/corpora-auth/web"
-import { resolveMessage } from "@exegia/use-auth"
+    isAuthError as isBindingAuthError,
+    getIdentities as webGetIdentities,
+    linkIdentity as webLinkIdentity,
+    unlinkIdentity as webUnlinkIdentity,
+} from "@exegia/corpora-auth/web";
+import { resolveMessage } from "@exegia/use-auth";
 import {
-  callbackUrl,
-  consumeOAuthNext,
-  ensureAuthBindings,
-  stashOAuthNext,
-} from "./oauth"
-import { AuthError, type AuthProvider, type Identity } from "./types"
+    callbackUrl,
+    consumeOAuthNext,
+    ensureAuthBindings,
+    stashOAuthNext,
+} from "./oauth";
+import { AuthError, type AuthProvider, type Identity } from "./types";
 
 /** Where a link round-trip drops the user back: the page that offers it. */
 const LINK_RETURN_PATH = "/profile"

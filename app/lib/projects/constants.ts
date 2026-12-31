@@ -1,4 +1,4 @@
-import type { ProjectCreator } from "./types"
+import type { ProjectCreator } from "./types";
 
 // ---- Vocabularies (002; mirrors the shared domain enums + DB CHECKs) ------
 // The matching type aliases are derived from these lists in types.ts.

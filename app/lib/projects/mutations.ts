@@ -1,12 +1,12 @@
-import { getSupabase } from "@/lib/supabase"
+import { getSupabase } from "@/lib/supabase";
 import {
     DOCUMENT_TYPES,
     LANGUAGE_TYPES,
     PROJECT_COLUMNS,
     SCRIPTURAL_TYPES,
-} from "./constants"
-import { DataError } from "./errors"
-import { isProjectReadOnly, refuseStatusChange } from "./rules"
+} from "./constants";
+import { DataError } from "./errors";
+import { isProjectReadOnly, refuseStatusChange } from "./rules";
 import type {
     CategoryType,
     Classification,

@@ -1,8 +1,8 @@
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router"
 import { AnchoredToastProvider, ToastProvider } from "@/components/ui/toast"
-import type { Route } from "./+types/root"
 import { THEME_INIT_SCRIPT } from "@/lib/theme"
 import { ExegiaProvider } from "@exegia/corpora-ui"
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router"
+import type { Route } from "./+types/root"
 import "./app.css"
 
 export function Layout({ children }: { children: React.ReactNode }) {

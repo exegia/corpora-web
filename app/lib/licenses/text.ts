@@ -1,6 +1,6 @@
-import Project from "@/lib/projects"
-import { getSupabase } from "@/lib/supabase"
-import type { LicenceDetail } from "./types"
+import Project from "@/lib/projects";
+import { getSupabase } from "@/lib/supabase";
+import type { LicenceDetail } from "./types";
 
 /**
  * Escape the characters MDX treats as syntax (JSX/expressions) so downloaded

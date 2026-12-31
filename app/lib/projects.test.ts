@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
-import Project, { type ProjectDetail } from "@/lib/projects"
-import { getSupabase } from "@/lib/supabase"
+import Project, { type ProjectDetail } from "@/lib/projects";
+import { getSupabase } from "@/lib/supabase";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/supabase", () => ({ getSupabase: vi.fn() }))
 
@@ -541,16 +541,16 @@ describe("getProject corpus mapping (003)", () => {
     expect(project?.commits).toEqual([])
   })
 
-  it("keeps public project details available when the lookup is denied", async () => {
-    const { from } = mockSupabase(
-      [{ data: detailRow, error: null }],
-      { data: null, error: { message: "not signed in" } },
-    )
-    const project = await Project.Queries.getProject("p1")
-    expect(project?.name).toBe(projectRow.name)
-    expect(project?.corpus).toBeNull()
-    expect(from).toHaveBeenCalledTimes(1)
-  })
+    it("keeps public project details available when the lookup is denied", async () => {
+        const { from } = mockSupabase([{ data: detailRow, error: null }], {
+            data: null,
+            error: { message: "not signed in" },
+        })
+        const project = await Project.Queries.getProject("p1")
+        expect(project?.name).toBe(projectRow.name)
+        expect(project?.corpus).toBeNull()
+        expect(from).toHaveBeenCalledTimes(1)
+    })
 })
 
 describe("DataError", () => {

@@ -1,4 +1,5 @@
-import type { SVGProps } from "react"
+import type { SVGProps } from "react";
+
 
 /** The Corpora mark. It paints with `fill`, so pass a `fill-*` class. */
 const Index = ({ className }: SVGProps<SVGSVGElement>) => {

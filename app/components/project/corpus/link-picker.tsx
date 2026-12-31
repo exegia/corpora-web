@@ -1,4 +1,5 @@
-import { useState } from "react"
+import LinkRow from "@/components/project/corpus/link-row"
+import type { LinkPickerProps } from "@/components/project/corpus/types"
 import { Button } from "@/components/ui/button"
 import {
     Dialog,
@@ -9,8 +10,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import LinkRow from "@/components/project/corpus/link-row"
-import type { LinkPickerProps } from "@/components/project/corpus/types"
+import { useState } from "react"
 
 /** Pick an existing library corpus to reference from this project. */
 export default function LinkPicker({ options, disabled }: LinkPickerProps) {

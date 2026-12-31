@@ -1,7 +1,7 @@
-import { useFetcher } from "react-router"
-import { Button } from "@/components/ui/button"
-import type { ListRowProps } from "@/components/project/corpus/types"
-import type { ActionResult } from "@/components/project/types"
+import type { ListRowProps } from "@/components/project/corpus/types";
+import type { ActionResult } from "@/components/project/types";
+import { Button } from "@/components/ui/button";
+import { useFetcher } from "react-router";
 
 /** One referenced library corpus, with its unlink control. */
 export default function ListRow({ link, readOnly }: ListRowProps) {

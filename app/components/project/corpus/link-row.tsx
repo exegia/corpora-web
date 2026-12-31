@@ -1,8 +1,8 @@
-import { useFetcher } from "react-router"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import type { LinkRowProps } from "@/components/project/corpus/types"
-import type { ActionResult } from "@/components/project/types"
+import type { LinkRowProps } from "@/components/project/corpus/types";
+import type { ActionResult } from "@/components/project/types";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useFetcher } from "react-router";
 
 /** One library corpus offered for reference, with its link control. */
 export default function LinkRow({ option }: LinkRowProps) {

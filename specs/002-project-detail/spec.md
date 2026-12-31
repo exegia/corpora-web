@@ -112,7 +112,7 @@ The user records which organization a project belongs to (name and optional webs
 - **FR-004**: Users MUST be able to change a project's status from the detail view, and the change MUST be visible wherever status is displayed.
 - **FR-005**: Users MUST be able to assign the project an optional type drawn only from Core's document types: book, scripture, document, letter.
 - **FR-006**: When the project type is scripture, the system MUST require a source language drawn only from: hebrew, greek, syriac, arabic, aramaic, protoCuneiform, akkadian, ugaritic, pali, latin, dutch, french, italian, english.
-- **FR-007**: *(Retired 2026-12-15.)* No document type requires a category; classifying a project clears it.
+- **FR-007**: _(Retired 2026-12-15.)_ No document type requires a category; classifying a project clears it.
 - **FR-008**: When the project type is book, document or letter — or no type is set — the system MUST NOT require or display a language or category value.
 - **FR-009**: When a project's type changes such that a previously required conditional value (language or category) no longer applies, the system MUST clear or ignore the stale value and require the newly applicable one before saving.
 - **FR-010**: Users MUST be able to attach one or more licenses to a project, chosen from the license catalog; a project with no licenses is valid, and the same catalog license cannot be attached to the same project more than once.

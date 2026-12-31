@@ -1,7 +1,7 @@
+import type { ConversionEntry } from "@/lib/corpus"
+import { useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useId, useLayoutEffect } from "react"
 import { useFetcher } from "react-router"
-import { useAtomValue, useSetAtom } from "jotai"
-import type { ConversionEntry } from "@/lib/corpus"
 import {
     claimConversionAtom,
     closeConversionPanelAtom,

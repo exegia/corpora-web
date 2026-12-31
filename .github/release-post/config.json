@@ -1,0 +1,8 @@
+{
+  "project": "Corpora Web",
+  "about": "the web app of Corpora, my graph-based study platform for annotated texts",
+  "tags": [
+    "corpora",
+    "react"
+  ]
+}

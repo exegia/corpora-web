@@ -1,7 +1,7 @@
 import { Book, BookOpenText, FileText, type LucideIcon, Mail } from "lucide-react"
+import type { JobStatusMessage } from "../api"
 import type { DocumentType } from "../projects"
 import type { ConversionStatus, ConversionStepId, CorpusType } from "./types"
-import type { JobStatusMessage } from "../api"
 
 export const CORPUS_BUCKET = "project-corpora"
 export const DOCUMENT_COLUMNS = `id, name, source, path, filename, job_id, uploaded_at,
