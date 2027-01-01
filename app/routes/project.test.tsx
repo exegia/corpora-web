@@ -45,8 +45,8 @@ const summary: ProjectSummary = {
 }
 
 const directoryUsers = [
-  { id: "u1", name: "Ada Researcher", username: "ada", email: "ada@corpora.local" },
-  { id: "u2", name: "Ben Scholar", username: "ben", email: "ben@corpora.local" },
+  { id: "u1", name: "Ada Researcher", username: "ada" },
+  { id: "u2", name: "Ben Scholar", username: "ben" },
 ]
 
 function renderRoute() {
