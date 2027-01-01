@@ -11,16 +11,16 @@ This chat is a **curation tool**, not a research assistant. It exists so an edit
 
 ## Design Reference
 
-| Frame | State shown |
-|---|---|
-| AI 1 - Add to chat entry | Selection popover with the single "Add to chat" action (⌘J) |
-| AI 2 - Panel open scoped | Panel empty state: scope chip, curation prompts, composer |
-| AI 3 - Streaming answer | Context-Fabric validation streaming; multi-¶ range scope |
-| AI 4 - Suggested fix diff | Suggested fix pending + stale suggestion card |
-| AI 5 - Applied and provenance | Applied — version history record, reader marks |
-| AI 6 - Node scopes | Scope picker (word→corpus); thread pinned across navigation |
-| AI 7 - Corpus command, read-only | Corpus scope; published corpus locked (degraded) |
-| AI 8 - Inline menu alternates | RESOLVED: one "Add to chat" action for every selection type |
+| Frame                            | State shown                                                 |
+| -------------------------------- | ----------------------------------------------------------- |
+| AI 1 - Add to chat entry         | Selection popover with the single "Add to chat" action (⌘J) |
+| AI 2 - Panel open scoped         | Panel empty state: scope chip, curation prompts, composer   |
+| AI 3 - Streaming answer          | Context-Fabric validation streaming; multi-¶ range scope    |
+| AI 4 - Suggested fix diff        | Suggested fix pending + stale suggestion card               |
+| AI 5 - Applied and provenance    | Applied — version history record, reader marks              |
+| AI 6 - Node scopes               | Scope picker (word→corpus); thread pinned across navigation |
+| AI 7 - Corpus command, read-only | Corpus scope; published corpus locked (degraded)            |
+| AI 8 - Inline menu alternates    | RESOLVED: one "Add to chat" action for every selection type |
 
 ## Clarifications
 
@@ -31,7 +31,7 @@ This chat is a **curation tool**, not a research assistant. It exists so an edit
 - Q: Do changes need approval/review? → A: **Not for now** (an approval flow will come later). Apply writes immediately to the working version. Every change MUST be recorded in version history (Activity) with author attribution and the previous value, and MUST be undoable.
 - Q: Published corpora? → A: Still locked — the assistant answers but cannot change a published corpus; edits happen in a working draft.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Add a selection to the chat and ask about it (Priority: P1)
 
@@ -100,7 +100,7 @@ Scopes are corpus nodes (word → passage → articulus → quaestio → corpus)
 - Structural fixes beyond feature/label edits (slot-level corruption) are out of the panel's reach — validation says so plainly and points to a walker re-run rather than pretending a text edit fixes it.
 - The word popover (lemma · POS · frequency · View details) is preserved unchanged; "Add to chat" is appended, nothing replaced (frames AI 1, AI 8).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -127,7 +127,7 @@ Scopes are corpus nodes (word → passage → articulus → quaestio → corpus)
 - **Suggestion**: A version-bound suggested change (feature, label, boundary, formatting, reference) with diff and generated rationale; state: pending → applied | rejected | stale.
 - **Version-history entry**: Change-log record — AI + applying user, node id, old → new value, timestamp; the substrate for undo, Activity display, and export attribution.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 - **SC-001**: From any selection, one action reaches a correctly scoped chat; 100% of scope chips name node and range accurately.
 - **SC-002**: 100% of applied changes appear in version history with attribution and previous value, and are undoable; 100% of stale suggestions are blocked from apply.

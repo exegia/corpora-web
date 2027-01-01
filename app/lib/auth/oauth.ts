@@ -1,9 +1,9 @@
-import { configureWeb } from "@exegia/corpora-auth/web"
-import { authActions, resolveMessage } from "@exegia/use-auth"
-import { getSupabase } from "@/lib/supabase"
-import { DEFAULT_AUTHENTICATED_PATH } from "./constants"
-import { authErrorIn, getCurrentUser, safeRedirectTo } from "./session"
-import { AuthError, type AuthProvider, type SessionUser } from "./types"
+import { getSupabase } from "@/lib/supabase";
+import { configureWeb } from "@exegia/corpora-auth/web";
+import { authActions, resolveMessage } from "@exegia/use-auth";
+import { DEFAULT_AUTHENTICATED_PATH } from "./constants";
+import { authErrorIn, getCurrentUser, safeRedirectTo } from "./session";
+import { AuthError, type AuthProvider, type SessionUser } from "./types";
 
 let authBindingsConfigured = false
 

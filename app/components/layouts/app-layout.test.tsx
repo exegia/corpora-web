@@ -1,12 +1,12 @@
-import { screen, render, waitFor } from "@testing-library/react"
+import type { ConversionController } from "@/components/corpus/convert/use-conversion"
+import Reader from "@/components/corpus/detail/reader"
+import CorporaApi, { type CorpusArchive } from "@/lib/api"
+import Corpus, { type ConversionEntry } from "@/lib/corpus"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { Provider } from "jotai"
 import { createRoutesStub, useOutletContext } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import CorporaApi, { type CorpusArchive } from "@/lib/api"
-import Corpus, { type ConversionEntry } from "@/lib/corpus"
-import type { ConversionController } from "@/components/corpus/convert/use-conversion"
-import Reader from "@/components/corpus/detail/reader"
 import { AppLayout } from "./app-layout"
 
 vi.mock("@/lib/api", async load => {
@@ -23,7 +23,10 @@ vi.mock("@/lib/api", async load => {
 })
 vi.mock("@/lib/corpus", async load => {
     const original = await load<typeof import("@/lib/corpus")>()
-    return { ...original, default: { ...original.default, Convert: { ...original.default.Convert, runConversion: vi.fn() } } }
+    return {
+        ...original,
+        default: { ...original.default, Convert: { ...original.default.Convert, runConversion: vi.fn() } },
+    }
 })
 
 const archive: CorpusArchive = {

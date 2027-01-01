@@ -10,7 +10,7 @@
 
 ## 1. Apply the migration
 
-   Set up the shared database using the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md).
+Set up the shared database using the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md).
 
 ## 2. Regenerate database types
 

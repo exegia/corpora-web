@@ -1,7 +1,7 @@
-import { AnimatedSidebarPanelContext } from "@exegia/corpora-ui"
-import { useContext } from "react"
 import { default as Logo } from "@/components/logo"
 import Wordmark from "@/components/logo/wordmark"
+import { AnimatedSidebarPanelContext } from "@exegia/corpora-ui"
+import { useContext } from "react"
 
 export function Header() {
     // Folds with the rail: the wordmark slides to nothing, the logo stays put.

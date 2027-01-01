@@ -94,6 +94,7 @@ It does **not** cut the next release branch. That waits for the next promote.
 | `next.yml`       | push to `next`                  | cut/refresh `release/v*`    |
 | `pr-merged.yml`  | push to `release/v*`            | upsert the draft release PR into `main`             |
 | `release.yml`    | PR merged into `main`           | deploy, tag, sync lanes, cleanup                    |
+| `release-post.yml` | **Release** finished / manual | leave a draft post about the release for review; never publishes it |
 
 Every step is a `make` target, so anything CI does can be reproduced locally.
 
@@ -101,6 +102,17 @@ The production deploy lives inside `release.yml` rather than hanging off the
 GitHub Release. `make tag-release` creates that Release with `GITHUB_TOKEN`,
 and events raised by `GITHUB_TOKEN` do not start new workflow runs — a
 `release: [published]` trigger would sit there and never fire.
+
+For the same reason `release-post.yml` follows the **Release** workflow instead of
+the release. It runs once that workflow ends, also when only its cleanup failed,
+and a failure of its own never affects a release. It writes from the release
+notes and the descriptions of the pull requests they list, adds a title card, since the app opens on a sign-in page, and
+leaves a draft at `admin.emmanuel.live/releases`. Only `feat`, `fix` and `perf`
+changes count: a release without one gets no post. It uses no secret, since GitHub
+signs the run's identity. Settings are in `.github/release-post/config.json`;
+`draft.mjs` comes from the `release-post` skill in
+[live](https://github.com/emmanuel-defreitas/live), so change it there. A manual
+run shows the draft in its summary and sends it only with `send` on.
 
 Scheduled workflows are read from the **default branch**. `promote.yml` will
 not fire on a cron until this file has shipped to `main`.

@@ -1,21 +1,21 @@
-import { render, screen, waitFor } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { createRoutesStub } from "react-router"
-import { beforeEach, describe, expect, it, vi } from "vitest"
 import AuthCallbackRoute, {
-  clientLoader as callbackLoader,
-} from "@/routes/auth.callback"
+    clientLoader as callbackLoader,
+} from "@/routes/auth.callback";
 import ForgotPasswordRoute, {
-  clientLoader as forgotLoader,
-} from "@/routes/forgot-password"
-import IndexRoute, { clientLoader as indexLoader } from "@/routes/index"
-import LoginRoute, { clientLoader as loginLoader } from "@/routes/login"
+    clientLoader as forgotLoader,
+} from "@/routes/forgot-password";
+import IndexRoute, { clientLoader as indexLoader } from "@/routes/index";
+import LoginRoute, { clientLoader as loginLoader } from "@/routes/login";
 import ProtectedLayout, {
-  clientLoader as protectedLoader,
-} from "@/routes/protected-layout"
-import ResetPasswordRoute, { clientLoader as resetLoader } from "@/routes/reset-password"
-import SignupRoute, { clientLoader as signupLoader } from "@/routes/signup"
-import VerifyRoute from "@/routes/verify"
+    clientLoader as protectedLoader,
+} from "@/routes/protected-layout";
+import ResetPasswordRoute, { clientLoader as resetLoader } from "@/routes/reset-password";
+import SignupRoute, { clientLoader as signupLoader } from "@/routes/signup";
+import VerifyRoute from "@/routes/verify";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createRoutesStub } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mocked at the Supabase boundary rather than at `@/lib/auth`, so the real
 // guards, the real redirect vetting and the real error mapping all still run —

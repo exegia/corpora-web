@@ -54,8 +54,13 @@ export async function clientLoader({ params }: LoaderFunctionArgs) {
         const corpusData = Promise.all([
             Project.Queries.listLinkedCorpora(projectId),
             canManageCorpora ? Project.Queries.listCorpusOptions(projectId) : Promise.resolve([]),
-        ]).then(([corpora, corpusOptions]) => ({ corpora, corpusOptions, corpusError: null }))
-          .catch(() => ({ corpora: [], corpusOptions: [], corpusError: "Could not load the project's accessible corpora." }))
+        ])
+            .then(([corpora, corpusOptions]) => ({ corpora, corpusOptions, corpusError: null }))
+            .catch(() => ({
+                corpora: [],
+                corpusOptions: [],
+                corpusError: "Could not load the project's accessible corpora.",
+            }))
         const [managed, licenseCatalog, organizations, documents] = await Promise.all([
             corpusData,
             Licences.Catalog.listLicences(),
@@ -258,9 +263,15 @@ function WorkspacePanels({
             <Corpus.Section corpus={project.corpus} commits={project.commits} documents={documents} readOnly={readOnly} />
 
             {corpusError ? (
-                <Card className="p-4"><p role="alert">{corpusError}</p></Card>
+                <Card className="p-4">
+                    <p role="alert">{corpusError}</p>
+                </Card>
             ) : (
-                <Corpus.References corpora={project.corpora} options={corpusOptions} readOnly={readOnly || !canManageCorpora} />
+                <Corpus.References
+                    corpora={project.corpora}
+                    options={corpusOptions}
+                    readOnly={readOnly || !canManageCorpora}
+                />
             )}
         </>
     )

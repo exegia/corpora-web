@@ -1,10 +1,10 @@
-import { DataError } from "./errors"
+import { DataError } from "./errors";
 import type {
-  CommitRow,
-  CorpusCommit,
-  ProjectRow,
-  ProjectSummary,
-} from "./types"
+    CommitRow,
+    CorpusCommit,
+    ProjectRow,
+    ProjectSummary,
+} from "./types";
 
 /** Turn a PostgREST error into the DataError the routes know how to render. */
 export function fail(context: string, error: { code?: string; message?: string }): never {

@@ -239,32 +239,38 @@ beforeEach(() => {
 })
 
 describe("/project/:projectId workspace", () => {
-  it("keeps project panels available when the managed API is unavailable", async () => {
-    vi.mocked(Project.Queries.listLinkedCorpora).mockRejectedValue(new Error("offline"))
-    renderRoute()
-    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the project's accessible corpora.")
-    expect(screen.getByRole("heading", { level: 1, name: "Peshitta Study" })).toBeInTheDocument()
-    expect(screen.getByText("No corpus attached")).toBeInTheDocument()
-    expect(Project.Queries.listCorpusOptions).toHaveBeenCalledWith("p1")
-  })
+    it("keeps project panels available when the managed API is unavailable", async () => {
+        vi.mocked(Project.Queries.listLinkedCorpora).mockRejectedValue(new Error("offline"))
+        renderRoute()
+        expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the project's accessible corpora.")
+        expect(screen.getByRole("heading", { level: 1, name: "Peshitta Study" })).toBeInTheDocument()
+        expect(screen.getByText("No corpus attached")).toBeInTheDocument()
+        expect(Project.Queries.listCorpusOptions).toHaveBeenCalledWith("p1")
+    })
 
-  it("lets a member see authorized links without management controls", async () => {
-    vi.mocked(User.isCurrentSuperadmin).mockResolvedValue(false)
-    vi.mocked(getCurrentUser).mockResolvedValue({ id: "member", email: "member@example.org", name: null, avatarUrl: null, emailConfirmed: true })
-    renderRoute()
-    expect(await screen.findByText("Peshitta OT")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Add reference" })).toBeDisabled()
-    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument()
-    expect(Project.Queries.listCorpusOptions).not.toHaveBeenCalled()
-  })
+    it("lets a member see authorized links without management controls", async () => {
+        vi.mocked(User.isCurrentSuperadmin).mockResolvedValue(false)
+        vi.mocked(getCurrentUser).mockResolvedValue({
+            id: "member",
+            email: "member@example.org",
+            name: null,
+            avatarUrl: null,
+            emailConfirmed: true,
+        })
+        renderRoute()
+        expect(await screen.findByText("Peshitta OT")).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: "Add reference" })).toBeDisabled()
+        expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument()
+        expect(Project.Queries.listCorpusOptions).not.toHaveBeenCalled()
+    })
 
-  it("lets the ordinary project owner manage corpus links", async () => {
-    vi.mocked(User.isCurrentSuperadmin).mockResolvedValue(false)
-    renderRoute()
-    expect(await screen.findByText("Peshitta OT")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Add reference" })).toBeEnabled()
-    expect(Project.Queries.listCorpusOptions).toHaveBeenCalledWith("p1")
-  })
+    it("lets the ordinary project owner manage corpus links", async () => {
+        vi.mocked(User.isCurrentSuperadmin).mockResolvedValue(false)
+        renderRoute()
+        expect(await screen.findByText("Peshitta OT")).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: "Add reference" })).toBeEnabled()
+        expect(Project.Queries.listCorpusOptions).toHaveBeenCalledWith("p1")
+    })
 
   it("renders the project header, corpus section, and references", async () => {
     renderRoute()
@@ -515,7 +521,6 @@ describe("details panel — classification (US2)", () => {
     expect(screen.queryByLabelText("Source languages")).not.toBeInTheDocument()
     expect(screen.queryByLabelText("Category")).not.toBeInTheDocument()
   })
-
 
   it("blocks saving until the required conditional value is chosen", async () => {
     const user = userEvent.setup()

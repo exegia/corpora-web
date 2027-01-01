@@ -1,10 +1,10 @@
 import type {
-  CATEGORY_TYPES,
-  DOCUMENT_TYPES,
-  LANGUAGE_TYPES,
-  PROJECT_STATUSES,
-  SCRIPTURAL_TYPES,
-} from "./constants"
+    CATEGORY_TYPES,
+    DOCUMENT_TYPES,
+    LANGUAGE_TYPES,
+    PROJECT_STATUSES,
+    SCRIPTURAL_TYPES,
+} from "./constants";
 
 // ---- Vocabularies (002; mirrors the shared domain enums + DB CHECKs) ------
 // Derived from the constants rather than re-listed, so the two can never drift.

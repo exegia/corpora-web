@@ -1,8 +1,8 @@
-import type { useFetcher } from "react-router"
-import type { ActionResult } from "@/components/project/types"
-import type { CatalogLicence } from "@/lib/licenses"
-import type { Organization } from "@/lib/organization"
-import type { DocumentType, LanguageType, ProjectCreator, ProjectDetail } from "@/lib/projects"
+import type { ActionResult } from "@/components/project/types";
+import type { CatalogLicence } from "@/lib/licenses";
+import type { Organization } from "@/lib/organization";
+import type { DocumentType, LanguageType, ProjectCreator, ProjectDetail } from "@/lib/projects";
+import type { useFetcher } from "react-router";
 
 export type StatusFetcher = ReturnType<typeof useFetcher<ActionResult>>
 

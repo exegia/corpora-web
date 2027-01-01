@@ -10,16 +10,19 @@ Curation tool, not research chat. Read path and write path are both P1 because t
 ## Phases
 
 ### Phase 1 — Add to chat + scoped panel
+
 - Popover: append the single "Add to chat" action (⌘J) to every selection popover; node-summary popover for non-word selections. Lemma popover untouched.
 - Scope resolver (word/passage/articulus/quaestio/corpus; ¶-ranges; articulus clamping).
 - Panel shell: scope chip, curation prompts, composer, keyboard/focus contract; streaming with live region + Stop.
 
 ### Phase 2 — Context-Fabric validation + apply
+
 - Wire the Context-Fabric MCP: validate scoped nodes (boundaries, labels, features); findings with node ids + observable consequences.
 - Suggested-fix cards (diff, generated rationale); Apply → immediate write to working version; Undo; version-bound staleness with content-hash guard.
 - Version-history entries: AI + applying user, node id, previous value; reader marks (underline + ◆); export attribution.
 
 ### Phase 3 — Scope model + degradation
+
 - Scope picker listbox; thread pinning; explicit re-scope forking.
 - Corpus-scope commands through the #100 confirmation gate (working drafts only).
 - Degraded states: published/locked, missing rights, model unavailable.

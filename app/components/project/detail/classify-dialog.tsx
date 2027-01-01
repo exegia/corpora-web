@@ -1,6 +1,6 @@
-import { Check, X } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
-import { useFetcher } from "react-router"
+import TypeLabel from "@/components/project/detail/type-label"
+import type { ClassifyDialogProps } from "@/components/project/detail/types"
+import type { ActionResult } from "@/components/project/types"
 import { Button } from "@/components/ui/button"
 import {
     Combobox,
@@ -21,19 +21,19 @@ import {
     DialogPanel,
     DialogPopup,
     DialogTitle,
-} from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select"
-import TypeLabel from "@/components/project/detail/type-label"
-import type { ClassifyDialogProps } from "@/components/project/detail/types"
-import type { ActionResult } from "@/components/project/types"
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
     DOCUMENT_TYPES,
     type DocumentType,
     LANGUAGE_TYPES,
     type LanguageType,
     SCRIPTURAL_TYPES,
-} from "@/lib/projects"
+} from "@/lib/projects";
+import { Check, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useFetcher } from "react-router";
 
 /**
  * Document type + source languages (FR-005, FR-006, FR-009): `scripture`
@@ -80,8 +80,8 @@ export default function ClassifyDialog({ open, onOpenChange, current }: Classify
                 <DialogHeader>
                     <DialogTitle>Classify project</DialogTitle>
                     <DialogDescription>
-                        Pick the document type that drives this project's conversion. Scripture asks for one or
-                        more source languages.
+                        Pick the document type that drives this project's conversion. Scripture asks for one or more
+                        source languages.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogPanel className="flex flex-col gap-4">

@@ -1,33 +1,33 @@
-import { ChevronRight, Scale, SearchIcon } from "lucide-react"
-import { Suspense, useState } from "react"
-import { Await, Link, redirect, useLoaderData } from "react-router"
-import type { ActionFunctionArgs } from "react-router"
-import { License } from "@/components/licenses"
-import { Badge } from "@/components/ui/badge"
+import { License } from "@/components/licenses";
+import { Badge } from "@/components/ui/badge";
 import {
-  Card,
-  CardFrame,
-  CardFrameHeader,
-  CardFrameTitle,
-  CardPanel,
-} from "@/components/ui/card"
+    Card,
+    CardFrame,
+    CardFrameHeader,
+    CardFrameTitle,
+    CardPanel,
+} from "@/components/ui/card";
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from "@/components/ui/empty";
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
-import { Skeleton } from "@/components/ui/skeleton"
-import Licences, { type CatalogLicence } from "@/lib/licenses"
-import { useLoadingSound, useReadySound } from "@/lib/sounds"
-import Project, { type LicenseStatus } from "@/lib/projects"
-import User from "@/lib/user"
+    InputGroup,
+    InputGroupAddon,
+    InputGroupInput,
+} from "@/components/ui/input-group";
+import { Skeleton } from "@/components/ui/skeleton";
+import Licences, { type CatalogLicence } from "@/lib/licenses";
+import Project, { type LicenseStatus } from "@/lib/projects";
+import { useLoadingSound, useReadySound } from "@/lib/sounds";
+import User from "@/lib/user";
+import { ChevronRight, Scale, SearchIcon } from "lucide-react";
+import { Suspense, useState } from "react";
+import type { ActionFunctionArgs } from "react-router";
+import { Await, Link, redirect, useLoaderData } from "react-router";
 
 export async function clientLoader() {
   // Deliberately not awaited (see routes/project.tsx): navigation completes

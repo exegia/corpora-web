@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
-import Licences from "@/lib/licenses"
-import { getSupabase } from "@/lib/supabase"
+import Licences from "@/lib/licenses";
+import { getSupabase } from "@/lib/supabase";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/supabase", () => ({ getSupabase: vi.fn() }))
 
@@ -297,32 +297,37 @@ describe("fetchLicenceText", () => {
 })
 
 describe("resolveLicenceText", () => {
-  it("returns downloaded text even when an ordinary user cannot cache it", async () => {
-    mockSupabase([
-      { data: detailRow, error: null },
-      { data: null, error: { message: "permission denied" } },
-    ])
-    const licence = await Licences.Catalog.getLicence("CC-BY-4.0")
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("Licence body", {
-      headers: { "content-type": "text/plain" },
-    })))
-    try {
-      await expect(Licences.Text.resolveLicenceText(licence)).resolves.toBe("Licence body")
-    } finally {
-      vi.unstubAllGlobals()
-    }
-  })
+    it("returns downloaded text even when an ordinary user cannot cache it", async () => {
+        mockSupabase([
+            { data: detailRow, error: null },
+            { data: null, error: { message: "permission denied" } },
+        ])
+        const licence = await Licences.Catalog.getLicence("CC-BY-4.0")
+        vi.stubGlobal(
+            "fetch",
+            vi.fn().mockResolvedValue(
+                new Response("Licence body", {
+                    headers: { "content-type": "text/plain" },
+                })
+            )
+        )
+        try {
+            await expect(Licences.Text.resolveLicenceText(licence)).resolves.toBe("Licence body")
+        } finally {
+            vi.unstubAllGlobals()
+        }
+    })
 
-  it("returns null if all sources fail", async () => {
-    mockSupabase([{ data: detailRow, error: null }])
-    const licence = await Licences.Catalog.getLicence("CC-BY-4.0")
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")))
-    try {
-      await expect(Licences.Text.resolveLicenceText(licence)).resolves.toBeNull()
-    } finally {
-      vi.unstubAllGlobals()
-    }
-  })
+    it("returns null if all sources fail", async () => {
+        mockSupabase([{ data: detailRow, error: null }])
+        const licence = await Licences.Catalog.getLicence("CC-BY-4.0")
+        vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")))
+        try {
+            await expect(Licences.Text.resolveLicenceText(licence)).resolves.toBeNull()
+        } finally {
+            vi.unstubAllGlobals()
+        }
+    })
 })
 
 describe("attachLicence", () => {
