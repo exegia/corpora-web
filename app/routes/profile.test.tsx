@@ -10,7 +10,8 @@ import ProfileRoute, {
 // Mocked at the Supabase boundary rather than at `@/lib/auth`, matching
 // auth.test.tsx: the real data layer, the real @exegia web bindings and the
 // real error mapping all run against a faked GoTrue client.
-const { authApi } = vi.hoisted(() => ({
+const { authApi, rpc } = vi.hoisted(() => ({
+  rpc: vi.fn(),
   authApi: {
     getSession: vi.fn(),
     updateUser: vi.fn(),
@@ -25,7 +26,7 @@ const { authApi } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock("@/lib/supabase", () => ({ getSupabase: () => ({ auth: authApi }) }))
+vi.mock("@/lib/supabase", () => ({ getSupabase: () => ({ auth: authApi, rpc }) }))
 
 const ADA = {
   id: "u-1",
@@ -338,5 +339,19 @@ describe("danger zone", () => {
     await user.clear(box)
     await user.type(box, "delete my account")
     await waitFor(() => expect(confirm).toBeEnabled())
+  })
+
+  it("submits the close request and shows a refusal inside the dialog", async () => {
+    givenIdentities([EMAIL_IDENTITY])
+    rpc.mockResolvedValue({ data: null, error: { message: "ACCOUNT_IS_SUPERADMIN" } })
+    await renderProfile()
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole("button", { name: /delete account/i }))
+    await user.type(screen.getByPlaceholderText("delete my account"), "delete my account")
+    await user.click(screen.getByRole("button", { name: /delete this account/i }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/administrator account/i)
+    expect(rpc).toHaveBeenCalledWith("corpora_close_account")
   })
 })

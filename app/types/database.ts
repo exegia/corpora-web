@@ -918,6 +918,10 @@ export type Database = {
         Args: { p_project: string }
         Returns: string | null
       }
+      corpora_close_account: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       corpora_project_superadmin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
