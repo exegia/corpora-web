@@ -5,6 +5,7 @@ import {
     unlinkIdentity as webUnlinkIdentity,
 } from "@exegia/corpora-auth/web";
 import { resolveMessage } from "@exegia/use-auth";
+import { getSupabase } from "@/lib/supabase";
 import {
     callbackUrl,
     consumeOAuthNext,
@@ -81,25 +82,32 @@ export async function unlinkProvider(identityId: string): Promise<Identity[]> {
   }
 }
 
+/** What the database raises, in words fit to show. */
+const CLOSE_ACCOUNT_ERRORS: Record<string, string> = {
+  ACCOUNT_IS_SUPERADMIN:
+    "An administrator account can't be deleted from here. Remove its administrator role first.",
+  AUTH_SESSION_INVALID: "Your session has expired. Sign in again, then delete your account.",
+}
+
 /**
- * Deletes the signed-in user's own account.
+ * Closes the signed-in user's own account.
  *
- * NOT YET WIRED TO A BACKEND. Deleting a user requires the service_role key,
- * which cannot live in this app — it is a browser-only SPA, and `.env.example`
- * is explicit that no secret may carry a VITE_ prefix because there is no
- * server here to hold one. So this needs one of:
- *
- *   - a `delete_current_user()` Postgres function, SECURITY DEFINER, deleting
- *     from auth.users where id = auth.uid(), called through `.rpc()`; or
- *   - an Edge Function in ../corpora-db holding the service key.
- *
- * Until one exists this throws, and the confirm dialog renders the message
- * inline. It is deliberately a real failure rather than a silent no-op: a
- * delete that appears to succeed and does not is the worse outcome by far.
- * Swap the throw for the call and the rest of the flow is already in place.
+ * `corpora_close_account` (corpora-data) takes no argument: it acts on whoever
+ * the access token belongs to. It ends every session, blocks sign-in and
+ * records the deletion, which is completed within 30 days. So nothing is
+ * erased yet when this resolves, and the UI copy must not claim it is.
  */
 export async function deleteAccount(): Promise<void> {
-  throw new AuthError(
-    "Account deletion isn't available yet. Contact support and we'll remove it for you.",
-  )
+  const { error } = await getSupabase().rpc("corpora_close_account")
+  if (error) {
+    const known = Object.keys(CLOSE_ACCOUNT_ERRORS).find((code) => error.message?.includes(code))
+    throw new AuthError(
+      known
+        ? CLOSE_ACCOUNT_ERRORS[known]
+        : "Your account could not be deleted. Nothing was changed. Try again, or contact support.",
+    )
+  }
+  // The server-side session is already gone; this only clears the browser's
+  // copy. The account is closed either way, so a failure here is not an error.
+  await getSupabase().auth.signOut({ scope: "local" }).catch(() => undefined)
 }

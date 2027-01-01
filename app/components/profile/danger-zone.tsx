@@ -22,13 +22,14 @@ export default function DangerZoneCard() {
         <div className="flex min-w-0 flex-col">
           <span className="font-medium text-sm">Delete this account</span>
           <span className="text-muted-foreground text-sm">
-            Your profile, projects and corpora are removed permanently.
+            You&rsquo;re signed out right away. Your profile, projects and corpora are deleted
+            within 30 days.
           </span>
         </div>
         <Blocks.ConfirmDelete
           confirmLabel="Delete this account"
           confirmWord={DELETE_ACCOUNT_PHRASE}
-          description="This permanently removes your account, profile, projects and corpora. It cannot be undone."
+          description="You're signed out everywhere and can't sign in again. Your account, profile, projects and corpora are permanently deleted within 30 days, including those you share with others."
           intent={PROFILE_INTENT.deleteAccount}
           title="Delete your account?"
           trigger={<Button size="sm" variant="destructive" />}
