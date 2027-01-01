@@ -1,1 +1,0 @@
-import{m as e}from"./auth-BqOpc2_s.js";async function t(){return{hasRecoverySession:await e()!==null}}export{t as clientLoader};
