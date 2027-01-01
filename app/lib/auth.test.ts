@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   completeAuthRedirect,
+  deleteAccount,
   getCurrentUser,
   linkProvider,
   listIdentities,
@@ -16,7 +17,8 @@ import {
 // The module under test reaches Supabase only through `getSupabase`, so the
 // whole backend is one mock — same boundary `project.test.tsx` uses for
 // `@/lib/projects`. Hoisted because `vi.mock` runs before the module body.
-const { authApi } = vi.hoisted(() => ({
+const { authApi, rpc } = vi.hoisted(() => ({
+  rpc: vi.fn(),
   authApi: {
     getSession: vi.fn(),
     signInWithPassword: vi.fn(),
@@ -39,7 +41,7 @@ const { authApi } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock("@/lib/supabase", () => ({ getSupabase: () => ({ auth: authApi }) }))
+vi.mock("@/lib/supabase", () => ({ getSupabase: () => ({ auth: authApi, rpc }) }))
 
 function supabaseUser(overrides: Record<string, unknown> = {}) {
   return {
@@ -619,5 +621,34 @@ describe("unlinkProvider", () => {
     await expect(unlinkProvider("row-google")).rejects.toThrow(
       "This is the only way to sign in to this account, so it can't be disconnected.",
     )
+  })
+})
+
+describe("deleteAccount", () => {
+  it("closes the caller's own account, then clears this browser's session", async () => {
+    rpc.mockResolvedValue({ data: "2027-01-31T00:00:00Z", error: null })
+    authApi.signOut.mockResolvedValue({ error: null })
+
+    await expect(deleteAccount()).resolves.toBeUndefined()
+
+    // No argument: the server decides whose account this is from the token.
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("corpora_close_account")
+    expect(authApi.signOut).toHaveBeenCalledWith({ scope: "local" })
+  })
+
+  it("still succeeds when only the local sign-out fails", async () => {
+    rpc.mockResolvedValue({ data: "2027-01-31T00:00:00Z", error: null })
+    authApi.signOut.mockRejectedValue(new Error("offline"))
+    await expect(deleteAccount()).resolves.toBeUndefined()
+  })
+
+  it.each([
+    ["ACCOUNT_IS_SUPERADMIN", /administrator/i],
+    ["AUTH_SESSION_INVALID", /session has expired/i],
+    ["Could not find the function public.corpora_close_account", /nothing was changed/i],
+  ])("says why on %s and stays signed in", async (message, shown) => {
+    rpc.mockResolvedValue({ data: null, error: { message } })
+    await expect(deleteAccount()).rejects.toThrow(shown)
+    expect(authApi.signOut).not.toHaveBeenCalled()
   })
 })
