@@ -1,0 +1,1 @@
+import{E as e}from"./utils-C4ke_Htc.js";import{b as t,i as n}from"./auth-Cil3Ef9O.js";async function r(){return await n(),e(t)}export{r as clientAction};

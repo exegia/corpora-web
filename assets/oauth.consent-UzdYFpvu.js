@@ -1,0 +1,1 @@
+import{t as e}from"./oauth.consent-DgrbggCW.js";export{e as clientLoader};

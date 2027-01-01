@@ -1,0 +1,1 @@
+import{t as e}from"./profile-DPmwscGz.js";export{e as clientAction};

@@ -1,1 +1,0 @@
-import{g as e}from"./auth-B6N9yIBE.js";async function t({request:t}){return{user:await e(t)}}export{t as clientLoader};

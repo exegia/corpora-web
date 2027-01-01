@@ -1,0 +1,1 @@
+import{E as e}from"./utils-C4ke_Htc.js";import{b as t}from"./auth-Cil3Ef9O.js";async function n(){return e(t)}export{n as clientLoader};
