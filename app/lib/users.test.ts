@@ -23,13 +23,15 @@ beforeEach(() => {
 describe("listUsers", () => {
   it("reads the user_directory table ordered by name", async () => {
     const rows = [
-      { id: "u1", name: "Ada Researcher", username: "ada", email: "ada@corpora.local" },
-      { id: "u2", name: null, username: "ben", email: "ben@corpora.local" },
+      { id: "u1", name: "Ada Researcher", username: "ada" },
+      { id: "u2", name: null, username: "ben" },
     ]
-    const { from, order } = mockQuery({ data: rows, error: null })
+    const { from, select, order } = mockQuery({ data: rows, error: null })
 
     await expect(User.listUsers()).resolves.toEqual(rows)
     expect(from).toHaveBeenCalledWith("user_directory")
+    // Exact on purpose: one column the database does not grant fails the whole request.
+    expect(select).toHaveBeenCalledWith("id, name, username")
     expect(order).toHaveBeenCalledWith("name", { ascending: true })
   })
 
